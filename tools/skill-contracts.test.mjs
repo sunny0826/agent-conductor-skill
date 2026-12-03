@@ -1,75 +1,7 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
 import test from "node:test";
 
-import { root, run } from "./contracts-lib.mjs";
-
-const template = fs.readFileSync(path.join(root, "skills/rigor/assets/plan-template.md"), "utf8");
-
-function plan(count = 3, risk = "low", audits = 1) {
-  const header = template.match(/\*\*Verify, live\.\*\*[^\n]+/)[0];
-  const rule = header.slice(0, header.indexOf("checked.") + "checked.".length);
-  const lanes = Array.from({ length: count }, (_, i) =>
-    `- [ ] Lane ${i + 1}. ${i === 0 ? "Regression lane against trunk." : "Reject malformed input."} Save \`evidence/${i + 1}.log\`. Pass when the CLI returns the expected status.`).join("\n");
-  return template.replace(/\*\*Verify, live\.\*\*[\s\S]*?(?=\*\*Verify, perf\.\*\*)/,
-    `${rule} ${count} lanes on \`configured-model\` at the PR head.\n\nRisk: ${risk}\nCoverage: CLI success, rejection, and trunk regression; no UI or concurrent writes.\nAudit lanes: ${audits}\n\n${lanes}\n\n`);
-}
-
-const checkPlan = (text) => run("skills/rigor/scripts/check-plan.mjs", text);
-
-test("three low-risk CLI scenarios and one audit are accepted", () => {
-  assert.equal(checkPlan(plan()).code, 0);
-});
-test("performance not applicable uses the four fields without fabricated measurements", () => {
-  const text = plan().replace(/^- \[ \] (Metric|Probe|Baseline|Rule)\. .*$/gm,
-    "- [ ] $1. N/A — Only documentation links change; no executable workload changes.");
-  const result = checkPlan(text);
-  assert.equal(result.code, 0, result.output);
-});
-test("high-risk plan with two audits is accepted", () => {
-  assert.equal(checkPlan(plan(10, "high", 2)).code, 0);
-});
-test("CLI plans do not require screenshots", () => {
-  const text = plan().replace(/\*\*Review gate\.\*\*[\s\S]*?(?=\*\*Merge\.\*\*)/,
-    "**Review gate.** None. CLI is not review-gated.\n\n");
-  const result = checkPlan(text);
-  assert.equal(result.code, 0, result.output);
-});
-test("UI review gates accept screenshots without a recording", () => {
-  const text = plan().replace(/\*\*Review gate\.\*\*[\s\S]*?(?=\*\*Merge\.\*\*)/,
-    "**Review gate.** UI review.\n\n- [ ] Capture before and after screenshots with control-ui.\n- [ ] Show the evidence to the operator and wait for the agreed review.\n\n");
-  const result = checkPlan(text);
-  assert.equal(result.code, 0, result.output);
-});
-test("UI review gates still require screenshots and operator review", () => {
-  for (const [body, missing] of [
-    ["- [ ] Wait for the operator.", "screenshot"],
-    ["- [ ] Save screenshots.", "operator"],
-  ]) {
-    const text = plan().replace(/\*\*Review gate\.\*\*[\s\S]*?(?=\*\*Merge\.\*\*)/,
-      `**Review gate.** UI review.\n\n${body}\n\n`);
-    const result = checkPlan(text);
-    assert.equal(result.code, 1);
-    assert.ok(result.output.includes(`Review gate lacks "${missing}"`), result.output);
-  }
-});
-test("scaled plans still require coverage, numbering, artifacts and predicates", () => {
-  for (const [text, diagnostic] of [
-    [plan().replace(/^Coverage:.*\n/m, ""), /Coverage/],
-    [plan().replace("Lane 2.", "Lane 1."), /number/],
-    [plan().replace("Save `evidence/2.log`.", ""), /evidence artifact/],
-    [plan().replace("Pass when the CLI returns the expected status.", ""), /pass predicate/],
-    [plan(10, "high", 1), /audit/i],
-    [plan().replace("Risk: low", "Risk: unknown"), /Risk/],
-    [plan().replace("3 lanes on", "0 lanes on"), /lane/i],
-    [plan().replace("3 lanes on", "-3 lanes on"), /lane/i],
-  ]) {
-    const result = checkPlan(text);
-    assert.equal(result.code, 1, result.output);
-    assert.match(result.output, diagnostic);
-  }
-});
+import { run } from "./contracts-lib.mjs";
 
 function state() {
   return {

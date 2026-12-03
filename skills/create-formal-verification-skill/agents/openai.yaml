@@ -1,0 +1,4 @@
+interface:
+  display_name: "形式化验证技能生成与维护"
+  short_description: "针对高代价难测承诺生成项目本地形式化验证技能，并在代码演进后做防漂移审计与真假缺陷裁决"
+  default_prompt: "使用 $create-formal-verification-skill 为当前项目最高价值的关键承诺建立形式化验证技能，或审计已有形式化验证是否与最新代码漂移。"
