@@ -10,7 +10,7 @@ description: "修改 .ts、.tsx 的类型、接口或外部输入边界时，建
 | 规则 | 应用 |
 |---|---|
 | 可辨别联合 | 用 kind／type／tag 字面量区分变体，不用 optional 字段袋表达互斥状态。 |
-| 语义品牌 | id 等同底层类型而含义不同的值需现有 branded／opaque 约定，创建时校验，内部信任。 |
+| 语义品牌 | id 等同底层类型而含义不同的值需现有 branded／opaque 约定，边界创建时校验、内部信任；品牌类型必须通过校验型类型守卫（`input is AgentId`）产生，严禁用 `as` 强转。 |
 | 构造式模型 | 非空用头加尾、成对值用元组对；范围用 start 与经过非负校验的 duration，普通 number 本身不能证明非负。 |
 | 最简单的全定义类型 | 操作对空数组有正确答案就用 T[]；head 等无答案时选择 NonEmpty 或返回可选值，不盲目加强。 |
 | unknown 而非 any | 外部 payload、JSON、IPC、配置、文件和数据库输入先作为 unknown，解析后成为领域类型。 |

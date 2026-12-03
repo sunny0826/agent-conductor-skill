@@ -1,7 +1,7 @@
 interface:
-  display_name: "从会话提炼可执行改进"
-  short_description: "用户明确要求 reflect 或会话复盘时，从本次证据提炼持久改进，综合三种视角并提出技能修改；不自动应用或写外部工单。"
-  default_prompt: "使用 $reflect 完成当前任务，遵守正文的适用范围、证据和授权边界。"
+  display_name: "会话复盘与技能提炼"
+  short_description: "单 pass 从本次会话证据提炼 6 个月仍成立的持久改进并路由到技能修改，获批后才落盘且不改只读插件缓存"
+  default_prompt: "使用 $reflect 复盘本次会话，按 Accepted / Rejected / Backlog 列出持久改进与目标写入目录，等待批准后再修改。"
 
 policy:
   allow_implicit_invocation: false

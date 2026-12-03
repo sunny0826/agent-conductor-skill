@@ -1,9 +1,8 @@
 # 构建验证队列，交用户落地
 
-与 [Autopilot-full](autopilot-full.md) 同样建立 owner、早期轨迹、children、真实 head、当前检查与 root 独立每轮验证，但任何 owner 都不能 merge、arm auto-merge 或 close。要求先展示计划时等明确 go，停止时立即零写入。
+完整执行 [autopilot-full](autopilot-full.md) 流程，但任何 owner 与 root 均不执行合并、不开启 auto-merge、不关闭 PR，仅改动以下两处：
 
-通过结果成为 STACK-READY 精确 head，只有 clean verdict 的项才能进入一个线性 parent-branch 链。owner 只写自己的代码分支，root 是唯一拓扑拥有者：获取精确 parent tip，在授权内变基／安全推送并 retarget，只有根 PR 指向 trunk。不能两个 Agent 同时 restack，也不需要外部堆栈工具。
+1. **用“停在 verified”替代合并步骤**：当队列中各 PR 在当前 head 通过独立验证且远端 CI 全绿后立即停止，将已获证的 PR 移交操作者亲自落地。**移交后未经操作者明确放行，任何代理不得再向这些分支 push。**周期巡检的每次 tick 提示都必须显式引用本文件，确保每轮巡检始终看到 no-merge 规则而不漂移。
+2. **按需堆叠（并行规则的唯一例外）**：**只有真正构建在另一 PR 代码之上的 PR 才将其设为父分支**，其余互不依赖的 PR 仍一律直接基于 trunk，不强行拉成一条长链。堆叠 PR 按 [opening-a-pr](opening-a-pr.md) 以父分支为 base；rebase 时子 PR 变基到父 PR 分支、栈底 PR 变基到 trunk。下层 PR 出现新 head 时由负责方 restack 上层 PR，并按 [shipping](shipping.md) 的 `git patch-id` 规则判定上层 verdict 是否有效保留（失效则按增量规则复验）。
 
-root 从底到顶吸收 trunk 漂移，冲突由对应代码 owner 处理；每个改写后的 head 按 [Shipping](shipping.md) 的 patch-id 适用性和新 CI／mergeability 重验，失效返回独立验证。新 gate 提高沿用完整流程的复核关口。
-
-真实能力下审计 owner 和孩子、收敛全部活动，不凭本地历史或 mtime 宣称 alive。最后交付可自底向上审核的一条线性链、每项 verifier 的真实版本／结论、根与顶链接、暂停／排除原因，由用户落地。没有 landing 授权也不在结尾悄悄合并。
+交付每项 PR 的链接、当前 head、依赖基线（trunk 或父 PR）、verdict 及签核／未决项（替代已合并列表）；缺少落地授权绝不在结尾悄悄合并。

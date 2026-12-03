@@ -48,6 +48,11 @@ test("suppression openers are rejected with a fix hint", () => {
 test("implementation packages need identity and baseline terms", () => {
   const full = implementationPackage();
   assert.equal(checkDispatch(full).code, 0, checkDispatch(full).output);
+  const workerKickoff = full.replace(
+    "执行身份：被派会话自身执行，确需再分工先回报协调者重派。",
+    "Read /abs/skills/rigor/worker.md before anything else.",
+  );
+  assert.equal(checkDispatch(workerKickoff).code, 0, checkDispatch(workerKickoff).output);
   for (const [mutate, diagnostic] of [
     [(p) => p.replace("执行身份：被派会话自身执行，确需再分工先回报协调者重派。", ""), /execution-identity/],
     [(p) => p.replace("失败基线：主干全绿；完成判定为相对基线无新增失败，预存失败列出。", ""), /failure baseline/],

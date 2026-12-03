@@ -1,9 +1,11 @@
 # 核实归属后清理空间
 
-先只读记录磁盘、git worktree list --porcelain、真实路径、大小、时间、dirty／untracked、分支／PR 状态与活动归属；不手打猜路径、不扫描推算的私人聊天目录。来源未更新标 stale，工具标 safe 只是建议。
+这是少数直接删除用户本地状态且没有代码评审兜底的流程，以下确认门即审查本身。
 
-对每个候选核实用户保留／pin、活动会话、子工作、未提交与未跟踪／忽略文件，无名字出现在 UI 也不代表无人使用。不可恢复内容或归属不清先保留并说明；删除需要用户具体授权，scratch／缓存名称不是授权。
+1. **只读盘点与脚本审计**：先记录 `df -h /`，再运行只读脚本 `bash <本技能目录>/scripts/worktree-audit.sh [-b <pr-base-ref>] [repo-path]`。不传 `-b` 时默认对照 `origin/HEAD`（依次回退 `origin/main`、`origin/master`）判定 `MERGED`；若项目 PR 合入其他集成分支，显式传 `-b origin/<branch>`。脚本直接从 `git worktree list --porcelain` 读取真实路径（绝不手打猜路径，不扫描私人聊天目录），按体积倒序输出 `SIZE / AGE / MERGED / DIRTY / REMOTE / PR / BUCKET / WORKTREE`；远端未刷新时注明可能陈旧。
+2. **桶分类只是建议，不是删除授权**：向操作者核实仍在使用的固定工作区、活动会话与后台子工作（某些由活动会话派生的 sibling worktree 不会出现在主列表中）。**Open PR 与 Draft PR 同样持有 worktree（`hold-open-pr`），一律保留不可删除。**归属不清或不可恢复的内容先保留并写明原因。
+3. **不可逆丢失前停机确认**：`wip:N` 表示有 N 处已跟踪未提交改动，必须展示 diff 并等操作者明确决定；`scratch:N` 表示未跟踪临时文件，删前列出具体文件名确认；任何删除操作均须取得具体授权，“scratch／cache”命名本身不构成授权。
+4. **清理已确认路径并复核收益**：仅对确认无人使用且获授权的 worktree 执行 `git worktree remove`（确认仅为可安全丢弃的 ignored 构建残留时再单独清理并 `git worktree prune`，不盲目 `rm -rf` 未知目录）。Branch refs 会保留，不丢失已提交历史。结束后重跑 `df -h /` 与 `git worktree list` 核对实际回收空间。
+5. **模拟器与构建缓存单独核实**：模拟器、旧 runtime、`DerivedData`、包缓存等逐项确认当前工具与使用状态后再按授权清理，不默认 `delete all`，不自动 `sudo`。
 
-仅对已确认无人使用且授权删除的路径操作，优先 git worktree remove，不强制 rm -rf 未知残留；ignored 构建残留也要核归属。branch refs／远端状态实际确认，结束重列 worktree、磁盘并记录实际收益。
-
-模拟器、runtime、DerivedData、包缓存等单独核当前工具与使用状态；不执行默认 delete all，不自动 sudo。交付前后空间、实际清理路径、保留项和理由，缺权限／证据时交可评审候选表，不称已回收。
+交付清理前后 `df -h /` 与回收空间、实际清理路径、每项保留路径的一行理由（关联 PR／未提交改动／活动归属）；缺权限或证据时只交付候选表，不宣称已回收。

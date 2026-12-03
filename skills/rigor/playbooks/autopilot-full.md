@@ -1,12 +1,28 @@
 # 独立队列构建并获证后合并
 
-适用于用户明确授权独立 PR 队列全生命周期；请求“先说协议／计划”只展示等待 go，指定用户亲自处理项保留关口。与 Orchestrate 协调者落地不同，这里 owner 持有每个 PR 的构建到合并，root 负责验证和审计。
+root 拥有 verdict，绝不亲自写 PR 代码。每个 PR 由一位独立 owner 从构建推进到合并；任何代码在未通过独立验证前不得合并。本流程仅在用户明确授权队列全生命周期时执行。
 
-1. 一 PR 一个实际独立 owner，互不依赖项并行各自分支，耦合项合并后再分支或短私有 stack。开头建立 decisions 与 children 表、具体接受标准、写范围和真实版本。早提交快照／开 PR 仅在已有授权且达到项目声明的状态，不为 15 分钟指标伪称 ready。
-2. owner 捕获自证、代码检查／注释检查、当前基线、CI 与 [Babysit](babysit.md)，代码定稿报告 code-ready head，每次 patch 改变报告新 head。repo 要求的提交前检查在实际提交头执行，hook 绿不自动证明行为。
-3. root 在精确 head 按 [并行分片与竞赛](../../agent-conductor/SKILL.md#并行分片与竞赛) 启动独立验证：gate lane、真实表面 lane、相同场景 trunk 对照和计划声明的源码审查 lane，数量按 [风险规则](multi-phase-plan.md#验证合同) 确定且各有不同重点；新功能 trunk 不存在明确记录，不伪造 trunk 结果。主审核实际 receipts，不以 PR 文案替代。
-4. 所有可证明发现（`E0`/`E1` 级阻塞项，包括被写成 note 的真实缺陷）一次返回 owner，下一轮 brief 带齐。自动修复最多执行 **3 轮（`h1..h3`）**；每次新 patch 重新核对快照指纹并独立验收，只有 [Shipping](shipping.md) patch-id 规则允许保留确实有效 lane。超过 `h3` 仍未收敛或发生冲突时，若 PR 已标 `Ready` 则退回 `Draft`，熔断停机并转回根因诊断。
-5. root 当前轮独立审查绑定最新 merge-ready head 且 clean、远端 CI 绿灯通过时：已获明确自动合并授权的自管仓执行串行合并并清理工作树；组织/外部维护仓或未获合并授权时标 `Ready` 后停手交接（若外部仓无 CI 检查则保持 `Draft` 并如实上报）。合并准备最后核 trunk overlap 和实际冲突，变化使 verdict 失效则重新验证。用户指定项仍等其操作；下一项使用新 owner。
-6. 新提高固定 gate／预算要有已授权 root 的具体复核记录，不能旁路 forge 的强制批准，已落地主干值只是漂移。按真实定时能力审计 owner／children、远端／检查变化、trail 和工作句柄；mtime／单次沉默／观察超时不证明死亡，确认失效或停滞后收回写入权再替换，迟到结果对当前 head 重新核。
-7. 对所有子工作收敛终态、收集轨迹、合并后回退／CI／评语扫尾。用户 stop 立即传播零写入，release 后才继续。
-交付队列、owner、head、每轮验证、实际合并、复核记录、人关口与 trail。未具备真实独立或持续能力时报告缺口，不宣称全自动完成。
+1. **操作者关口优先**：授权仅覆盖队列内条目；用户点名亲自处理的项及队列外 PR 一律停在 merge-ready。请求“先说计划／协议”不等于执行 go。
+2. **一 PR 一位独立 owner，全链路注入守则并防宕机**：
+   - 确定仓库实际 forge（默认 `gh` 等已有 CLI／工具，不强绑外部堆栈工具）。启动任何 owner、verifier 或下级代理时，任务书第一行写入 `Read <path>/worker.md before anything else.`（指向 [worker.md](../worker.md)），开篇锚定用户目标，并按 [rigor](../SKILL.md) 依任务难度匹配推理档位。
+   - 互不依赖的 PR 各自直接基于 trunk 并行推进，不堆叠，保证每项独立落地。
+   - 早开 PR（按 [opening-a-pr](opening-a-pr.md) 直接开 Ready，非 Draft）让 CI 与审查并行。完成包内 [代码检查](../references/code-review.md) 与 [注释与补丁约束](../references/code-review.md#注释与补丁约束) 后才算 code-ready；随后 rebase 到当前 trunk、在提交头运行受影响路径检查并汇报 code-ready head，再完成自证、CI 与 [babysit](babysit.md) 后汇报 merge-ready。后续每次改动均汇报新 head；修复轮次停留在当前 base，除非 trunk 冲突、破坏 CI 或改动了同文件，避免反复重启 CI。
+   - **假设环境随时宕机**：启动后尽快 push 并建立只追加决策轨迹，**每完成一个可验证单元立即 push 再开始下一单元**。任何派发者都在记录中保存子代理 ID、当前状态与依据同类任务估算的 `stuck-after` 阈值，方便父代理失联时由 root 探查接管。
+   - **`--force-with-lease` 精确锚定与外推停机**：只强推自己负责的分支，必须用 `--force-with-lease=<branch>:<expected-sha>` 锚定上次自己推或接手的精确 SHA；一旦检测到非己方推送，立即停机上报 root。
+3. **单次完整验证 Swarm 与严格阻塞准绳**：
+   - 在首次 code-ready head 按 [并行分片与竞赛](../../agent-conductor/SKILL.md#并行分片与竞赛) 启动独立验证（重跑 gate、在 [真实表面](../references/verification-surfaces.md) 实证核心行为、审计 diff 并核验 merge-ready 回执）。只有新增行为、重设计或大面积新 diff 才重跑完整 swarm。
+   - **增量复验分级**：rebase、解冲突或小修仅派单个 verifier 复验新 head；**纯文案改动（wording-only）免 verifier**。每个新 head 仍须独立绿 CI，未受影响 lane 可按 [shipping](shipping.md) 的 `git patch-id` 规则延续。
+   - **严格阻塞准绳**：仅因当前 head 可复现的失败运行、用户会踩到的真实 bug、失败 gate 或本 PR 写错的文档行阻塞。base（trunk 或下层 PR）已有问题不阻塞，除非本 PR 复制或新触发了它；其余非阻塞问题记入 follow-up。
+4. **合并前精准 rebase、特判与 3 次熔断**：
+   - 绿 CI 本身绝不构成合并授权；仅合并已获独立验证且在目标 trunk 上通过检验的代码。完成 swarm 后、合并前先 fetch trunk，判断 trunk 变动是否影响本 patch：
+     - 存在冲突、双边改动同一文件，或 PR 适用的 CI 检查规则变化 → 必须 rebase 并重等绿 CI。
+     - 双边修改 lockfile，但在 merge 结果上执行 frozen install 通过且本 PR 变更的包解析结果与当前 head 一致 → 免 rebase；frozen install 失败则必须 rebase 修复。
+     - trunk 改动了本 patch 的调用方或依赖（被调用代码、依赖版本） → 在 merge 结果上运行本 patch 检查，通过即可合并。
+     - 其余无交集情况直接合并。
+   - **3 次熔断**：若 merge prep 之后 trunk 变动迫使发生第 3 次 rebase，立即停机上报 root，由协调者串行排期冲突工作。
+5. **Root 层治理、禁放宽与巡检**：
+   - 任何放宽门禁的改动（提高预算阈值、新增 allowlist）必须先由 verifier 举证，再由 root 新鲜复核签核；**严禁禁用检查或将检查改为 soft-fail**（发现必须立即移除）；绝不旁路 forge 强制要求的人工审批。
+   - 在宿主真实事件／定时能力下周期巡检：每轮重读本流程，补齐未汇报 head 或漏记子代理等记录漂移；按真实副作用（提交、推送、轨迹行）而非口头自述判断代理是否卡死——报错、无法启动新轮或超过 `stuck-after` 无新进展（以及首轮巡检仍无 push 且无轨迹的 owner）立刻替换，正在等 root 或操作者回复的代理不算卡死并及时应答。有实质变化才向用户汇报，无变化保持静默。
+6. **立即停机**：收到操作者 stop 指令后立刻向所有 owner 广播零写入指令，各 owner 上报当前位置并保留任务书直至放行。
+
+交付队列状态与各 PR 的 head／verdict、实际合并项、门禁签核及理由、未决操作者关口、follow-up 与轨迹路径；宿主缺少独立或持续能力时如实报告缺口。

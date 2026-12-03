@@ -1,0 +1,4 @@
+interface:
+  display_name: "概念重框与术语对齐"
+  short_description: "从真实文件与描述出发提炼核心专业术语、邻近学科映射与盲点，并用新术语重写需求"
+  default_prompt: "使用 $reframe 阅读我的描述和相关文件，提炼核心专业术语、邻近学科映射与盲点，并用新术语重写这段描述。"

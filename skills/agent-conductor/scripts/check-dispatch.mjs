@@ -200,8 +200,8 @@ else if (isBounded) {
 } else grantsWrites = heuristicGrants;
 
 if (grantsWrites) {
-  if (!/(自身执行|再分工|重派|回报协调者)/.test(stripped)) {
-    fail("implementation package lacks an execution-identity term (自身执行 / 确需再分工先回报协调者重派)");
+  if (!/(自身执行|再分工|重派|回报协调者|worker\.md)/.test(stripped)) {
+    fail("implementation package lacks an execution-identity term (自身执行 / 确需再分工先回报协调者重派 / worker.md)");
   }
   if (!/(失败基线|相对基线|无新增失败|预存失败|已知失败)/.test(stripped)) {
     fail("implementation package lacks a failure baseline (失败基线 / 相对基线无新增失败 / 预存失败)");
