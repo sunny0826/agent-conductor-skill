@@ -20,7 +20,8 @@ worktree-audit.sh marked closed unmerged PRs as safe.
 `;
 
 test("valid conventional title and concise ordered PR body pass", () => {
-  const result = run(script, goodBody, "--title", "fix(rigor): prevent unsafe worktree cleanup buckets");
+  const withInlineGenerics = goodBody.replace("Restrict safe bucket", "Restrict `Promise<Bucket>` / `<skill>` safe bucket");
+  const result = run(script, withInlineGenerics, "--title", "fix(rigor): prevent unsafe worktree cleanup buckets");
   assert.equal(result.code, 0, result.output);
   assert.match(result.output, /pr draft: 0 problems/);
 });

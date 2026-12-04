@@ -122,7 +122,8 @@ export function validatePrDraft({ title, body }) {
         fence = !fence;
         continue;
       }
-      if (!fence && PLACEHOLDER_TOKEN_RE.test(rawLine)) {
+      const outsideInlineCode = rawLine.replace(/`[^`\n]*`/g, "");
+      if (!fence && PLACEHOLDER_TOKEN_RE.test(outsideInlineCode)) {
         fail(`section "## ${section.name}" contains unresolved placeholder`);
         break;
       }
