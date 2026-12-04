@@ -9,6 +9,6 @@
    5. 移出关键等待路径（在用户未等待时做）；
    6. 并发做；
    7. 降低单次成本。
-3. 依据 trace 制定修复；跨边界结构改动先走 [architect](../../architect/SKILL.md)。委派实施时依任务难度按 [rigor](../SKILL.md) 匹配推理档位并首行注入 [worker.md](../worker.md)，每次改动后捕获新 trace 并验证再做下一次。
+3. 依据 trace 制定修复；跨边界结构改动先走 [architect](../../architect/SKILL.md)。每次改动后捕获新 trace 并验证再做下一次。
 4. 解析并比较可比的原始产物；不同负载、不同结果、单边调优或噪声覆盖差异均不能判赢。
 5. 交付基线／改后指标、单位、差值、运行次数与波动范围、瓶颈限制器、真实工作量与产物路径。需要围绕指标多轮持续优化改走 [hillclimb](hillclimb.md)；已有 PR 授权再进 [opening-a-pr](opening-a-pr.md)。

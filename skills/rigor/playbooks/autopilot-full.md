@@ -3,8 +3,8 @@
 root 拥有 verdict，绝不亲自写 PR 代码。每个 PR 由一位独立 owner 从构建推进到合并；任何代码在未通过独立验证前不得合并。本流程仅在用户明确授权队列全生命周期时执行。
 
 1. **操作者关口优先**：授权仅覆盖队列内条目；用户点名亲自处理的项及队列外 PR 一律停在 merge-ready。请求“先说计划／协议”不等于执行 go。
-2. **一 PR 一位独立 owner，全链路注入守则并防宕机**：
-   - 确定仓库实际 forge（默认 `gh` 等已有 CLI／工具，不强绑外部堆栈工具）。启动任何 owner、verifier 或下级代理时，任务书第一行写入 `Read <path>/worker.md before anything else.`（指向 [worker.md](../worker.md)），开篇锚定用户目标，并按 [rigor](../SKILL.md) 依任务难度匹配推理档位。
+2. **一 PR 一位独立 owner 并防宕机**：
+   - 确定仓库实际 forge（默认 `gh` 等已有 CLI／工具，不强绑外部堆栈工具）；所有 owner、verifier 及其下级代理均以独立新鲜子代理按 [rigor](../SKILL.md#委派与所有权) 派发。
    - 互不依赖的 PR 各自直接基于 trunk 并行推进，不堆叠，保证每项独立落地。
    - 早开 PR（按 [opening-a-pr](opening-a-pr.md) 直接开 Ready，非 Draft）让 CI 与审查并行。完成包内 [代码检查](../references/code-review.md) 与 [注释与补丁约束](../references/code-review.md#注释与补丁约束) 后才算 code-ready；随后 rebase 到当前 trunk、在提交头运行受影响路径检查并汇报 code-ready head，再完成自证、CI 与 [babysit](babysit.md) 后汇报 merge-ready。后续每次改动均汇报新 head；修复轮次停留在当前 base，除非 trunk 冲突、破坏 CI 或改动了同文件，避免反复重启 CI。
    - **假设环境随时宕机**：启动后尽快 push 并建立只追加决策轨迹，**每完成一个可验证单元立即 push 再开始下一单元**。任何派发者都在记录中保存子代理 ID、当前状态与依据同类任务估算的 `stuck-after` 阈值，方便父代理失联时由 root 探查接管。

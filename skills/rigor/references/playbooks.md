@@ -25,4 +25,4 @@
 - [visual-parity](../playbooks/visual-parity.md)：以图像 diff 而非目测证明界面与基线像素一致
 - [worktree-cleanup](../playbooks/worktree-cleanup.md)：先用只读脚本盘点 worktree 体积、合并态与 PR 归属（含 Draft PR），核实后清理无用空间
 
-编写或修改技能用独立的 [authoring-a-skill](../../authoring-a-skill/SKILL.md)。
+编写或修改技能用独立的 authoring-a-skill。
