@@ -31,6 +31,9 @@ jobs:
       - name: Lint skills
         run: node tools/lint-skills.mjs
 
+      - name: Check shell script syntax
+        run: bash -n skills/rigor/scripts/worktree-audit.sh
+
       - name: Run Node tests
         run: node --test tools/*.test.mjs
 

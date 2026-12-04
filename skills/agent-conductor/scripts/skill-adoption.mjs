@@ -1,6 +1,9 @@
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const text = (value) => typeof value === "string" && value.trim().length > 0;
 const references = (value) => Array.isArray(value) && value.length > 0 && value.every(text);
+const HOLLOW_REVIEW_EVIDENCE = new Set([
+  "已采用", "采用", "已执行", "通过", "完成", "好的", "ok", "yes", "done", "pass", "adopted", "verified",
+]);
 const timestamp = (value) => text(value)
   && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
   && Number.isFinite(Date.parse(value));
@@ -48,6 +51,8 @@ function checkRequirement(row, label, complete, fail) {
   if (["verified", "not_applicable"].includes(row.status)) {
     if (!object(row.review) || !text(row.review.by) || !references(row.review.evidence)) {
       fail(`${label}: ${row.status} needs a reviewer and review evidence`);
+    } else if (row.review.evidence.every((item) => HOLLOW_REVIEW_EVIDENCE.has(item.trim().toLowerCase()))) {
+      fail(`${label}: review.evidence cannot merely repeat "${row.review.evidence[0]}" — cite actual checked evidence`);
     }
   } else if (row.review !== undefined) {
     fail(`${label}: unfinished requirements cannot retain a completed review`);
@@ -71,6 +76,7 @@ export function checkSkillAdoption(task, complete, fail) {
   const skills = entries(assessment.skills, "name", `${label}.skills`, fail);
   for (const skill of skills) {
     const name = `${label}/${skill.name}`;
+    if ("used" in skill) fail(`${name}: summary "used" field is disallowed — record reading, requirements, and review evidence instead`);
     if (!["required", "not_applicable"].includes(skill.applicability)) fail(`${name}: invalid applicability`);
     if (!text(skill.reason)) fail(`${name}: trigger or exclusion reason is required`);
     const checks = entries(skill.requirements, "id", `${name}.requirements`, fail);

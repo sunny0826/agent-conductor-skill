@@ -1,4 +1,4 @@
 interface:
   display_name: "清理空泛和机械措辞"
-  short_description: "清理套话、术语堆积和机械表达，保持事实、引用、技术名称及证据强度不变"
-  default_prompt: "使用 $unslop 润色这段文字，让表达清楚自然，保留事实、引用和必要的不确定性。"
+  short_description: "撰写或润色技术文档、README、RFC 与 PR 描述，明确目的并用真实符号清理套话与机械表达"
+  default_prompt: "使用 $unslop 撰写或润色这段技术文字，明确文档目的并用真实符号清理套话与机械表达。"

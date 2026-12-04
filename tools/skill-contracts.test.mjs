@@ -120,3 +120,41 @@ test("reviewer tasks enforce the 3-round h1..h3 limit and reject same-session re
   assert.equal(reuseResult.code, 1, reuseResult.output);
   assert.match(reuseResult.output, /cannot reuse the same reviewer session/);
 });
+
+test("verifier fresh-session, cross-role COI, user-claim quotes, template placeholders, and path hygiene are enforced", () => {
+  const coi = state();
+  coi.tasks[0].evidence = ["lody://session/author-sess?workspace=ws"];
+  coi.tasks.push({
+    id: "V1", goal: "G1", owner: "verifier", workspace: "wt-v1", status: "done",
+    writes: [], constraints: ["Read-only"], evidence: ["lody://session/author-sess?workspace=ws"],
+  });
+  const coiRes = checkState(coi);
+  assert.equal(coiRes.code, 1, coiRes.output);
+  assert.match(coiRes.output, /cannot reuse author session/);
+
+  const unquotedClaim = state();
+  unquotedClaim.goals[0].acceptance[0].observed = "用户已确认功能通过";
+  assert.equal(checkState(unquotedClaim).code, 1);
+  assert.match(checkState(unquotedClaim).output, /specific quoted user excerpt/);
+
+  const genericClaim = state();
+  genericClaim.goals[0].acceptance[0].observed = '用户已确认“好的”';
+  assert.equal(checkState(genericClaim).code, 1);
+
+  const quotedClaim = state();
+  quotedClaim.goals[0].acceptance[0].observed = '用户已确认“两个导出包和 19 个文件核对无误”';
+  assert.equal(checkState(quotedClaim).code, 0, checkState(quotedClaim).output);
+
+  const placeholder = state();
+  placeholder.goals[0].source = "用户请求或授权需求";
+  assert.equal(checkState(placeholder).code, 1);
+
+  const tilde = state();
+  tilde.tasks[0].writes = ["~/src/model.py"];
+  assert.equal(checkState(tilde).code, 1);
+
+  const caseCollision = state();
+  caseCollision.tasks.push({ ...caseCollision.tasks[0], id: "T2", owner: "worker-2", writes: ["SRC/Model.py"] });
+  assert.equal(checkState(caseCollision).code, 1);
+  assert.match(checkState(caseCollision).output, /overlap/);
+});

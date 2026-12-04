@@ -235,3 +235,17 @@ test("malformed records, duplicate skills and contradictory decisions are reject
     assert.doesNotMatch(result.output, /TypeError|ReferenceError/);
   }
 });
+
+test("summary used flag and hollow review evidence are rejected", () => {
+  const withUsed = state();
+  skill(withUsed).used = true;
+  const r1 = check(withUsed, "--complete");
+  assert.equal(r1.code, 1, r1.output);
+  assert.match(r1.output, /summary "used" field is disallowed/);
+
+  const hollow = state();
+  requirement(hollow).review.evidence = ["已采用"];
+  const r2 = check(hollow, "--complete");
+  assert.equal(r2.code, 1, r2.output);
+  assert.match(r2.output, /cannot merely repeat/);
+});

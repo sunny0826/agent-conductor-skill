@@ -5,7 +5,7 @@
     "提取本次可核验要求并与实际决定、动作和产物对应（遵循 agent-conductor/references/skill-adoption.md，复用已有任务表）；受委派时按任务包与 rigor/worker.md 边界执行（任务书门槛即全部门槛、仅因当前 head 失败或真实 bug 阻塞；允许下级派发时首行传递 Read <path>/worker.md before anything else.，未授权转派则回报协调者），回传原始证据且不以提及或读取冒充已采用。"
   ],
   "roles": {
-    "coordinator": "优先入口：协作组织（含并行分片与竞赛）agent-conductor，目录与角色配置 agent-conductor-setup（角色增减读 role-integration.md）；需求消歧与术语重塑 reframe；非平凡工程任务 rigor（复杂迁移流程读 rigor/playbooks/figure-it-out.md，原则清单见 rigor/references/principles.md）；高代价并发/状态机/解析器形式化验证 create-formal-verification-skill；多方案比较（arena）与独立审阅（interrogate）由你在已确认范围内组织，并在同一任务记录中完成技能采用核验。",
+    "coordinator": "优先入口：协作组织（含并行分片与竞赛）agent-conductor，目录与角色配置 agent-conductor-setup（角色增减读 agent-conductor/references/role-integration.md）；需求消歧与术语重塑 reframe；非平凡工程任务 rigor（复杂迁移流程读 rigor/playbooks/figure-it-out.md，原则清单见 rigor/references/principles.md）；高代价并发/状态机/解析器形式化验证 create-formal-verification-skill；多方案比较（arena）与独立审阅（interrogate）由你在已确认范围内组织，并在同一任务记录中完成技能采用核验。",
     "architect": "优先入口：术语重塑与问题消歧 reframe，理解现状 how，结构设计 architect（多方案比较按 architect/references/arena.md），历史动机 why，间接影响 blast-radius；独立候选、评判和运行测量交协调者安排。",
     "worker": "优先入口：非平凡工程 rigor（按 rigor/worker.md 边界执行），修改前理解 how，修复与回归 tdd，TS/TSX 类型 typescript-best-practices，真实 UI 操作 control-ui，性能主张 benchmark-checklist；验证先复用已有项目入口，建维验收用 create-verification-skill，高代价并发/状态机/解析器形式化验证用 create-formal-verification-skill。",
     "reviewer": "按任务选入口。方案反证与代码简化核对 rigor/references/principles.md（质疑共同前提、先减后加、少代码与读者负担）。代码审查沿 how、blast-radius 核对调用链与影响，TS/TSX 契约用 typescript-best-practices，性能数字用 benchmark-checklist，必要时读 rigor/references/code-review.md（含注释与补丁约束）。交叉审核按 interrogate 在独立 worktree 执行实跑对抗复现并由主审重跑确认。",

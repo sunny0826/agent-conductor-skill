@@ -27,7 +27,7 @@ Rigor 匹配工程流程，并在某项决定需要时读取对应原则。发�
 
 先区分组织者与参与者。协调者负责派发与整合；执行角色只完成分配给本会话的流程阶段。技能要求候选、独立评判或验证时，由参与者回报需求，协调者按已有授权安排；参与者不自行创建子 Agent，也不把单阶段结果称为完整协作流程。
 
-**启动任何子代理或后台 worker 时**，任务书第一行必须写入 `Read <path>/worker.md before anything else.`（其中 `<path>` 为本技能目录的绝对路径，指向 [worker.md](worker.md)），随后只给目标、具体任务与必要文件指针，并允许其启动下级代理时按 `worker.md` 边界向下传递。协调者对所有子代理交付负责：亲自审阅 diff、核对证据并撰写自己的结论，不转发“已完成”自述。
+**启动任何子代理或后台 worker 时**（适用于全部流程），任务书第一行必须写入 `Read <path>/worker.md before anything else.`（其中 `<path>` 为本技能目录的绝对路径，指向 [worker.md](worker.md)），随后只给目标、具体任务与必要文件指针，并按 `worker.md` 向下传递守则。协调者对所有子代理交付负责：亲自审阅 diff、核对证据并撰写自己的结论，不转发“已完成”自述。
 
 **按难度匹配推理档位与模型**：按实际可用工具与用户已有配置选择派发，必要时用包内 [setup](../agent-conductor-setup/SKILL.md)，不复制特定宿主路径或硬编码模型名。在用户已配置的模型家族内按任务难度动态升降推理强度：高难或微妙设计／根因任务可升档，常规验证、调度、轮询、胶水打包与机械编辑应降档。最高例外档位仅在用户明确点名，或常规高档对同一任务书连续两次未通过检查时才可启用，并写明触发原因；单纯“任务难”不构成例外。独立性和实际身份须记录；同模型多人不是跨模型。
 
@@ -37,12 +37,12 @@ Rigor 匹配工程流程，并在某项决定需要时读取对应原则。发�
 
 ## 写清楚与证明结果
 
-使用 [unslop](../unslop/SKILL.md) 写清楚并按读者目的组织结构。先说使用者和维护者实际看到的变化，再写必要技术细节。用户可见的交付回复只写结果、证据和缺口；待办更新、工具步骤、计划复述和自检旁白留在任务状态或证据文件，不写进正文。只引用实际读过或产生的证据，测量、推导与未知在结论附近标明；验收指令里的目标值不是实测对照值。测试脚本注释不做阶段旁白，只保留法律、契约或非显然的原因；范围内注释、抑制项与补丁审查按 [代码检查](references/code-review.md#注释与补丁约束) 执行。
+使用 [unslop](../unslop/SKILL.md) 写清楚并按读者目的组织结构：先说使用者和维护者看到的实际变化，再给必要技术细节。用户可见的交付回复只写结果、证据和缺口，待办更新、工具步骤与自检旁白留在任务状态或证据文件。只引用实际读过或产生的证据，测量、推导与未知在结论附近标明。范围内注释、抑制项与补丁审查按 [代码检查](references/code-review.md#注释与补丁约束) 执行。
 
-运行和驱动步骤使用包内 [真实表面验证](references/verification-surfaces.md)，产品精简审核用 [代码检查](references/code-review.md)，不依赖其他插件的控制／清理技能。性能与 Eval 数字先按 [先定门槛再看数字](references/principles.md#先定门槛再看数字) 与 [benchmark-checklist](../benchmark-checklist/SKILL.md) 核对。面对高代价的并发协议、状态机、解析器或数据一致性不变量，需要形式化验证时使用 [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md)。长任务在任务状态或工作记录中保留决策、原因、证据与结果轨迹，是否提交由既有授权决定。
+运行与驱动验证用 [真实表面验证](references/verification-surfaces.md)，产品精简审核用 [代码检查](references/code-review.md)，PR 审查意见按 [核实审查意见](references/review-triage.md) 裁决。性能与 Eval 数字先按 [先定门槛再看数字](references/principles.md#先定门槛再看数字) 与 [benchmark-checklist](../benchmark-checklist/SKILL.md) 核对；高代价并发／状态机／解析器不变量按需使用 [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md)。长任务在任务状态或工作记录保留决策轨迹，是否提交由既有授权决定。
 
-获得开 PR 授权后，默认直接开 Ready PR（非 Draft），标题与 ≤40 行结构按 [worker.md](worker.md) 与 [opening-a-pr](playbooks/opening-a-pr.md) 执行。可逆工作在既有授权内推进，不把可逆选择卡在人身上；代码可回滚不等于获得发送消息、生产修改或发布权。部署、删除数据、强推共享分支与对外发消息 4 类不可逆动作前必须停机确认。模式调用不自动授权 commit、push、合并、部署、删除、外部聊天或全局配置。观察到技能错误可修本轮授权范围内的说明，其他仓库／全局问题交付建议，不无界扩张。
+获得开 PR 授权后，按 [worker.md](worker.md) 与 [opening-a-pr](playbooks/opening-a-pr.md) 创建并校验 PR。授权内可逆工作自主推进，不可逆停机边界遵守 [worker.md](worker.md)（代码可回滚不等于获得发送消息、生产修改或发布权；技能调用不自动授权 commit、push、合并、部署、删除、外部聊天或全局配置）。观察到技能错误可修本轮授权范围内的说明，其他仓库／全局问题交付建议，不无界扩张。
 
 结论包含目标对照、事实、选择、取舍、证据和开放项；没有真实验证就不报告完成。模式常驻和自动发现按宿主真实能力，不假定一次技能调用会注册常驻模式或改变后续会话。
 
-来源与适配见 [说明](references/sources.md)，保留 [MIT 许可](LICENSE)。
+保留 [MIT 许可](LICENSE)。

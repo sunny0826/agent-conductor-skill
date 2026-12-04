@@ -55,20 +55,59 @@ const fail = (message) => problems.push(message);
 let declaredType = null;
 
 // Shared patterns for both modes.
+const workerCharterLine = /^\s*Read\s+\S*worker\.md\s+before anything else\.?\s*$/i;
+const packageTypeLine = /^\s*(?:任务包类型|package type)[:：]/i;
 const suppressionOpeners = [
   [/只执行任务/, "execution-suppression opener"],
   [/不要.{0,6}思考/, "thought-suppression opener"],
   [/无需思考/, "thought-suppression opener"],
   [/自作主张/, "blanket no-initiative opener"],
   [/不要问.{0,3}问题/, "question-suppression opener"],
+  [/\bjust execute\b/i, "execution-suppression opener"],
+  [/\bdo(?:n't| not)\s+think\b/i, "thought-suppression opener"],
+  [/\bdo(?:n't| not)\s+ask\s+(?:any\s+)?questions?\b/i, "question-suppression opener"],
 ];
+
+function leadingPackageTypeLine(value) {
+  const nonEmpty = value.split("\n").map((line) => line.trim()).filter(Boolean);
+  if (!nonEmpty.length) return null;
+  if (packageTypeLine.test(nonEmpty[0])) return nonEmpty[0];
+  if (workerCharterLine.test(nonEmpty[0]) && nonEmpty[1] && packageTypeLine.test(nonEmpty[1])) {
+    return nonEmpty[1];
+  }
+  return null;
+}
 const receiptPattern = /(回执|回报|最终[^\n。；]{0,4}(?:报告|回复|结论)|VERDICT|裁决|\bwhen\s+done,?\s+reply\s+with\s*:)/i;
 const overCapReviewPattern =
   /(?:第\s*(?:[4-9]|[1-9]\d+)\s*轮[^\n。；]{0,16}(?:审查|复审|审核|终审)|\bround\s*(?:[4-9]|[1-9]\d+)\b[^\n.;]{0,28}\b(?:review|re-?review|audit)\b|\breview(?:[-_][a-z0-9]+)*[-_]r(?:[4-9]|[1-9]\d+)\b)/i;
 const sameSessionReviewPattern =
   /(?:(?:同一|原|当前)会话[^\n。；]{0,10}(?:继续)?(?:复审|重审|再审|审查)|(?:worktree|工作树)[^\n。；]{0,24}(?:可能)?停留在)/i;
 const stripQuotedRegexes = (value) =>
-  value.replace(/\/\([^\n/]{1,2000}\)\/[gimsuy]*/g, (m) => (/[|{]/.test(m) ? "" : m));
+  value.replace(/\/(?:\[(?:\\.|[^\]\n])*\]|\\.|[^/\n\\]){1,2000}\/[gimsuy]*/g, (m) => {
+    const body = m.slice(1, m.lastIndexOf("/"));
+    // Strip regex literals (those with alternation, quantifiers, escapes, classes, or explicit flags)
+    // while leaving plain filesystem paths like `src/app/main.ts` intact.
+    const flags = m.slice(m.lastIndexOf("/") + 1);
+    return (/[|{}\[\]\\^$?*+]/.test(body) || (flags.length > 0 && !/\s/.test(body))) ? "" : m;
+  });
+
+const reviewSnapshotPatterns = [
+  // Commit SHA (7-40 hex chars) requiring at least one digit so English words like "defaced" do not match.
+  /(?<![0-9A-Za-z_/-])(?=[0-9a-f]{7,40}(?![0-9A-Za-z_/-]))(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![0-9A-Za-z_/-])/i,
+  // Explicit HEAD reference
+  /\bHEAD(?:[~^]\d*)*\b/,
+  // PR #N or PR#N
+  /\bPR\s*#\d+\b/i,
+  // Git diff range a..b or a...b (excluding path traversal like src/../docs, numeric intervals like 1..3, and h1..h3)
+  /(?<![0-9A-Za-z_./-])(?!(?:\d+|h\d+)\.\.\.?(?:\d+|h\d+)(?![0-9A-Za-z_./-]))[A-Za-z0-9_][A-Za-z0-9_./-]*\.\.\.?[A-Za-z0-9_][A-Za-z0-9_./-]*(?![0-9A-Za-z_./-])/,
+  // Explicit uncommitted / working-tree diff wording
+  /(?:未提交|\buncommitted\s+(?:diff|changes?)\b|\bworking\s+tree\b)/i,
+];
+const hasReviewSnapshot = (value) => {
+  // Remove path-traversal segments like `src/../docs` before testing diff-range syntax.
+  const withoutTraversal = value.replace(/[A-Za-z0-9_.-]+\/\.\.(?:\/[A-Za-z0-9_.-]+)*/g, " ");
+  return reviewSnapshotPatterns.some((pattern) => pattern.test(withoutTraversal));
+};
 
 function hasReceiptRequirement(value) {
   if (receiptPattern.test(value)) return true;
@@ -81,9 +120,7 @@ if (messageMode) {
   // file (or be an inline package led by its type declaration) plus a receipt
   // requirement, and no suppression openers or boundary clauses — boundaries
   // live in the package, where they are linted for consistency.
-  const firstContentLine = text.split("\n").find((line) => line.trim());
-  const inlinePackage = firstContentLine !== undefined &&
-    /^\s*(?:任务包类型|package type)[:：]/i.test(firstContentLine);
+  const inlinePackage = leadingPackageTypeLine(text) !== null;
   // A `.md` path alone is not a package pointer: an incidental document path
   // inside a task body must not count as a package pointer. Require an
   // execution/package cue before a path on the same line, and inspect later
@@ -126,12 +163,11 @@ if (messageMode) {
 // substring matching, which would accept out-of-contract values (e.g. 只读调查).
 // A package that both implements and verifies declares 实施 (the stronger class).
 const typeLines = [...text.matchAll(/^\s*(?:任务包类型|package type)[:：]\s*(.+?)\s*$/gim)];
-const firstContentLine = text.split("\n").find((line) => line.trim());
 if (typeLines.length === 0) {
   fail("no package-type declaration — lead with 任务包类型：实施 / 只读审查 / 验证");
 } else {
-  if (!firstContentLine || !/^\s*(?:任务包类型|package type)[:：]/i.test(firstContentLine)) {
-    fail("package-type declaration must be the first line of the package");
+  if (!leadingPackageTypeLine(text)) {
+    fail("package-type declaration must be the first line of the package (or immediately follow the optional worker.md charter line)");
   }
   if (typeLines.length > 1) {
     fail(`duplicate package-type declaration (${typeLines.length} lines) — keep exactly one leading line`);
@@ -218,8 +254,11 @@ if (isBounded &&
   fail("review/verification package lacks a command boundary (允许执行的命令… / 不执行任何命令 / 验证命令在…运行：)");
 }
 
-// 7. Review round cap and fresh-session boundary for read-only review packages.
+// 7. Review target snapshot, round cap, and fresh-session boundary for read-only review packages.
 if (declaredType === "review") {
+  if (!hasReviewSnapshot(stripped)) {
+    fail("review package lacks a verifiable target snapshot (commit SHA, HEAD, PR #N, diff range a..b, or explicit uncommitted-diff wording)");
+  }
   if (overCapReviewPattern.test(stripped)) {
     fail("review round exceeds the 3-round cap (h1..h3 / Round 1..3) — stop patching and adjudicate via Harvest Packet or escalate");
   }

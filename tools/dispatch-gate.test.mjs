@@ -8,7 +8,7 @@ import test from "node:test";
 import { root } from "./contracts-lib.mjs";
 
 const gate = path.join(root, "skills/agent-conductor/scripts/dispatch-gate.mjs");
-const reviewPackage = "任务包类型：只读审查\n允许执行的命令：rg。\n完成后最终回执写入 report.md。\n";
+const reviewPackage = "任务包类型：只读审查\n审查 HEAD 快照。\n允许执行的命令：rg。\n完成后最终回执写入 report.md。\n";
 
 function withFiles(files, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dispatch-gate-"));

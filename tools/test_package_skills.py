@@ -101,6 +101,29 @@ class PackageSkillsTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
+    def test_standalone_skills_do_not_pull_setup_or_rigor(self):
+        standalone = [
+            "benchmark-checklist",
+            "blast-radius",
+            "clean-ui-copy",
+            "control-ui",
+            "correct",
+            "create-formal-verification-skill",
+            "create-verification-skill",
+            "fkgpt6",
+            "how",
+            "reflect",
+            "reframe",
+            "tdd",
+            "typescript-best-practices",
+            "unslop",
+            "why",
+        ]
+        for name in standalone:
+            c = package_skills.closure([name])
+            self.assertNotIn("agent-conductor-setup", c, f"{name} unexpectedly pulls agent-conductor-setup: {c}")
+            self.assertNotIn("rigor", c, f"{name} unexpectedly pulls rigor: {c}")
+
 
 if __name__ == "__main__":
     unittest.main()
