@@ -19,7 +19,7 @@ import {
 const MAX_SKILL_BYTES = 20 * 1024;
 const KEBAB_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRIGGER = /用于|时[，,：]|前[，,：]|当/;
-const BARE_SCRIPT = /(?:node|python3?|bash|sh)\s+scripts\/|包内 `scripts\/|本技能 `scripts\/|（`scripts\//;
+const BARE_SCRIPT = /(?:node|python3?|bash|sh)\s+(?:scripts\/|skills\/[a-z0-9-]+\/scripts\/|<path>\/)|包内 `scripts\/|本技能 `scripts\/|（`scripts\//;
 const LINK = /\]\(([^)]+)\)/g;
 const BACKTICK_SKILL_PATH = /`([a-z0-9-]+(?:\/[a-z0-9._-]+)+\.(?:md|mjs|py|sh|json))`/g;
 const IN_PACKAGE_SKILL = /包内\s*`?([a-z][a-z0-9]+(?:-[a-z0-9]+)*)`?/g;
@@ -68,7 +68,7 @@ if (args.length && !(args.length === 2 && args[0] === "--root")) {
   console.error("Usage: node tools/lint-skills.mjs [--root <repo root>]");
   process.exit(2);
 }
-const root = args[1] ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(args[1] ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const base = path.join(root, "skills");
 
 const problems = [];

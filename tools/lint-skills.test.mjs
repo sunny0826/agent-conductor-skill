@@ -35,6 +35,8 @@ function withSkill(content, fn, { name = "sample", yaml = true, license = true, 
 test("the repository passes its own lint", () => {
   const result = runLint();
   assert.equal(result.code, 0, result.output);
+  const rel = spawnSync(process.execPath, [lint, "--root", "."], { cwd: root, encoding: "utf8" });
+  assert.equal(rel.status, 0, rel.stdout + rel.stderr);
 });
 
 test("a well-formed skill passes", () => {
@@ -46,6 +48,8 @@ test("each structural rule rejects its violation", () => {
     [goodSkill.replace("用户要求示例时，给出示例。", "示例技能。"), /no trigger condition/],
     [goodSkill.replace("# 示例", "# 用户要求示例时，给出示例。"), /H1 repeats/],
     [`${goodSkill}\n运行 \`node scripts/check.mjs\`。\n`, /relative to the skill/],
+    [`${goodSkill}\n运行 \`node skills/sample/scripts/check.mjs\`。\n`, /relative to the skill/],
+    [`${goodSkill}\n运行 \`node <path>/check.mjs\`。\n`, /relative to the skill/],
     [`${goodSkill}${"字".repeat(8000)}\n`, /over the 20480 budget/],
     [goodSkill.replace('name: sample', 'name: sample\ndisable-model-invocation: true'), /unsupported frontmatter key/],
     [goodSkill.replace('name: sample', 'name: wrong'), /does not match directory/],

@@ -83,7 +83,31 @@ const overCapReviewPattern =
 const sameSessionReviewPattern =
   /(?:(?:同一|原|当前)会话[^\n。；]{0,10}(?:继续)?(?:复审|重审|再审|审查)|(?:worktree|工作树)[^\n。；]{0,24}(?:可能)?停留在)/i;
 const stripQuotedRegexes = (value) =>
-  value.replace(/\/\([^\n/]{1,2000}\)\/[gimsuy]*/g, (m) => (/[|{]/.test(m) ? "" : m));
+  value.replace(/\/(?:\[(?:\\.|[^\]\n])*\]|\\.|[^/\n\\]){1,2000}\/[gimsuy]*/g, (m) => {
+    const body = m.slice(1, m.lastIndexOf("/"));
+    // Strip regex literals (those with alternation, quantifiers, escapes, classes, or explicit flags)
+    // while leaving plain filesystem paths like `src/app/main.ts` intact.
+    const flags = m.slice(m.lastIndexOf("/") + 1);
+    return (/[|{}\[\]\\^$?*+]/.test(body) || (flags.length > 0 && !/\s/.test(body))) ? "" : m;
+  });
+
+const reviewSnapshotPatterns = [
+  // Commit SHA (7-40 hex chars) requiring at least one digit so English words like "defaced" do not match.
+  /(?<![0-9A-Za-z_/-])(?=[0-9a-f]{7,40}(?![0-9A-Za-z_/-]))(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![0-9A-Za-z_/-])/i,
+  // Explicit HEAD reference
+  /\bHEAD(?:[~^]\d*)*\b/,
+  // PR #N or PR#N
+  /\bPR\s*#\d+\b/i,
+  // Git diff range a..b or a...b (excluding path traversal like src/../docs, numeric intervals like 1..3, and h1..h3)
+  /(?<![0-9A-Za-z_./-])(?!(?:\d+|h\d+)\.\.\.?(?:\d+|h\d+)(?![0-9A-Za-z_./-]))[A-Za-z0-9_][A-Za-z0-9_./-]*\.\.\.?[A-Za-z0-9_][A-Za-z0-9_./-]*(?![0-9A-Za-z_./-])/,
+  // Explicit uncommitted / working-tree diff wording
+  /(?:未提交|\buncommitted\s+(?:diff|changes?)\b|\bworking\s+tree\b)/i,
+];
+const hasReviewSnapshot = (value) => {
+  // Remove path-traversal segments like `src/../docs` before testing diff-range syntax.
+  const withoutTraversal = value.replace(/[A-Za-z0-9_.-]+\/\.\.(?:\/[A-Za-z0-9_.-]+)*/g, " ");
+  return reviewSnapshotPatterns.some((pattern) => pattern.test(withoutTraversal));
+};
 
 function hasReceiptRequirement(value) {
   if (receiptPattern.test(value)) return true;
@@ -230,8 +254,11 @@ if (isBounded &&
   fail("review/verification package lacks a command boundary (允许执行的命令… / 不执行任何命令 / 验证命令在…运行：)");
 }
 
-// 7. Review round cap and fresh-session boundary for read-only review packages.
+// 7. Review target snapshot, round cap, and fresh-session boundary for read-only review packages.
 if (declaredType === "review") {
+  if (!hasReviewSnapshot(stripped)) {
+    fail("review package lacks a verifiable target snapshot (commit SHA, HEAD, PR #N, diff range a..b, or explicit uncommitted-diff wording)");
+  }
   if (overCapReviewPattern.test(stripped)) {
     fail("review round exceeds the 3-round cap (h1..h3 / Round 1..3) — stop patching and adjudicate via Harvest Packet or escalate");
   }

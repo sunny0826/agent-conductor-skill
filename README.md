@@ -1,14 +1,6 @@
 # agent-conductor-skill
 
-本仓库提供 21 个技能（唯一源：修改先进本仓库再同步宿主副本）。核心工程原则收录在 [rigor/references/principles.md](skills/rigor/references/principles.md)。`docs/` 与 `dist/` 不纳入 Git 跟踪。
-
-两个主入口分开使用：
-- [rigor](skills/rigor/SKILL.md)：非平凡工程流程与证据交付（闭包：15 个技能，94 个文件）。
-- [agent-conductor](skills/agent-conductor/SKILL.md)：多 Agent 分工与验收，配合 [agent-conductor-setup](skills/agent-conductor-setup/SKILL.md)（闭包：4 个技能，28 个文件）。
-
-其余技能按需选用；发布 ZIP 包含 Markdown 链接的传递闭包，解压后并排保留技能目录。
-
-本地打包与全套校验：
+本仓库提供 21 个技能（唯一源：修改先进本仓库再同步宿主副本）。`docs/` 与 `dist/` 不纳入 Git 跟踪。
 
 ```bash
 mise exec -- python3 tools/package_skills.py
@@ -18,8 +10,6 @@ mise exec -- bash -n skills/rigor/scripts/worktree-audit.sh
 mise exec -- node --test tools/*.test.mjs
 mise exec -- python3 -B -m unittest discover -s tools -p "test_*.py"
 ```
-
-## 工作流
 
 <!-- generated:readme -->
 | 技能 | 用途 | 闭包规模 |

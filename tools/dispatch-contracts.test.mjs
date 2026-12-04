@@ -125,7 +125,7 @@ test("suppression opener variants are caught", () => {
 test("receipt wording alone does not read as a write grant", () => {
   const pkg = `任务包类型：只读审查
 
-你是只读核对员。允许只读命令：读取源码。核对六处改动与源码一致，只在最终回执中提交测试输出摘要。
+你是只读核对员。审查 HEAD 快照，允许只读命令：读取源码。核对六处改动与源码一致，只在最终回执中提交测试输出摘要。
 
 发现问题时回报。`;
   const result = checkDispatch(pkg);
@@ -147,7 +147,7 @@ test("quoted regex literals do not read as write grants", () => {
   // as granting writes.
   const pkg = `任务包类型：只读审查
 
-只挑代码和文档中的问题，不要修改。
+审查 HEAD 快照，只挑代码和文档中的问题，不要修改。
 
 重点审查：实施类判定 /(git (commit|push)|gh pr create|提交你改的|开(一个|一条)?.{0,8}PR)/i 会把验证类任务包误判为实施类吗（验证类通常含"不要提交/推送"）？
 
@@ -231,7 +231,7 @@ test("declared review packages need a command boundary", () => {
   assert.equal(result.code, 1, result.output);
   assert.match(result.output, /command boundary/);
   const fixed = pkg.replace("先跑 git show --stat bb23e19 和 git show bb23e19。",
-    "允许只读命令：git show、git diff、读取源码。");
+    "审查提交 bb23e19，允许只读命令：git show、git diff、读取源码。");
   assert.equal(checkDispatch(fixed).code, 0, checkDispatch(fixed).output);
 });
 
@@ -302,7 +302,7 @@ test("type declarations must lead the package and appear exactly once", () => {
 test("long quoted regex literals and 最终结论 receipts are handled", () => {
   const pkg = `任务包类型：只读审查
 
-只挑问题，不要修改。重点审查该正则 /(git (commit|push)|${"x".repeat(300)}|提交你改的)/i 的字面分支是否过宽。
+审查 HEAD 快照，只挑问题，不要修改。重点审查该正则 /(git (commit|push)|${"x".repeat(300)}|提交你改的)/i 的字面分支是否过宽。
 
 允许只读命令：读取源码。
 
