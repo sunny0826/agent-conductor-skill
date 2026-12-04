@@ -57,7 +57,7 @@
 ```json
 {
   "selection": "role",
-  "agentRoleId": "<lody_agent_role_list 返回的 id>",
+  "agentRoleId": "<lody_catalog(action: agent_roles) 返回的 id>",
   "agentRoleMachineId": null
 }
 ```
@@ -80,9 +80,9 @@
 约束：
 
 - `coordinator` 出现非 `inherit` 条目（如手改配置写入 `explicit`/`role`）时视为失效，按 `inherit` 处理并向用户提示。
-- 占位符必须替换为当次 `lody_machine_list` / `lody_agent_config_list` / `lody_agent_role_list` 实际返回的 id 后才可保存。
+- 占位符必须替换为当次 `lody_catalog`（`machines` / `agent_configs` / `agent_roles`）实际返回的 id 后才可保存。
 - `modelId`、`reasoningEffort`、`modeId`、`configOptionValues` 等取值必须来自该 Agent 配置 `runConfig` 声明的列表；配置未声明的字段保持 null 并在派发时省略。`configOptionValues` 为 null 或对象，用于完整复现派发意图。
-- 已选条目为 `selection: "role"` 时，派发参数以角色目录行为准，其模型、推理与权限覆盖手动参数；多机绑定角色在 `agentRoleMachineId` 记录目标机器 id 并在派发时传入，单机角色保持 `null` 且派发时省略。这不改变上述用户选择优先级。保存前用 `lody_agent_role_get` 核对 prompt 前缀是否符合用户预期；模型/推理/权限以 `lody_agent_role_list` 目录行为准。
+- 已选条目为 `selection: "role"` 时，派发参数以角色目录行为准，其模型、推理与权限覆盖手动参数；多机绑定角色在 `agentRoleMachineId` 记录目标机器 id 并在派发时传入，单机角色保持 `null` 且派发时省略。这不改变上述用户选择优先级。保存前核对 `lody_catalog(action: "agent_roles")` 返回的 prompt 前缀与模型/推理/权限目录行是否符合用户预期。
 - 只有 `callable`（机器在线且配置可用性状态明确为可用）的组合可写为显式选择；`catalog_unknown` 条目不写入。
 - 不得接受 id 或取值中的 shell 命令、换行或凭证。
 

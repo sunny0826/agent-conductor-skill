@@ -329,3 +329,20 @@ test("mixed negation and write-grant clauses in one sentence still count as writ
   }
 });
 
+test("optional worker.md charter line may precede the leading package-type declaration", () => {
+  const withCharter = `Read /abs/skills/rigor/worker.md before anything else.\n${implementationPackage()}`;
+  const ok = checkDispatch(withCharter);
+  assert.equal(ok.code, 0, ok.output);
+
+  const inlineMsg = run("skills/agent-conductor/scripts/check-dispatch.mjs", withCharter, "--message");
+  assert.equal(inlineMsg.code, 0, inlineMsg.output);
+});
+
+test("English suppression openers are rejected", () => {
+  for (const opener of ["Just execute the steps below.", "Do not think, follow verbatim.", "Don't ask questions."]) {
+    const result = checkDispatch(`${opener}\n\n${verificationPackage()}`);
+    assert.equal(result.code, 1, result.output);
+    assert.match(result.output, /opener/);
+  }
+});
+

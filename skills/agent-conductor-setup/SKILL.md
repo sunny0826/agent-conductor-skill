@@ -21,17 +21,17 @@ Lody 是 Agent 与模型的权威目录。发现必须**以 Lody 接口为主、
 
 ## 1. 确认宿主与当前上下文
 
-调用 `lody_session_create_options`（不带筛选），确认当前会话的 Agent 配置、所在机器 id、当前项目——这是 `coordinator` 的继承来源和各角色 `inherit` 的含义。机器在线状态不在这里判断，由第 2 步的 `lody_machine_list` 给出。
+调用 `lody_session_create_options`（不带筛选），确认当前会话的 Agent 配置、所在机器 id、当前项目——这是 `coordinator` 的继承来源和各角色 `inherit` 的含义。机器在线状态不在这里判断，由第 2 步的 `lody_catalog`（`action: "machines"`）给出。
 
 Lody 工具不可用（非 Lody 宿主）时，走附录的本地扫描兜底路径，并在交付中明确说明发现范围不完整。
 
 ## 2. Lody 全量发现（分页到穷尽）
 
-依次调用，每个都按第 1 条原则的终止信号翻页穷尽：
+依次调用 `lody_catalog`，每个都按第 1 条原则的终止信号翻页穷尽：
 
-1. `lody_machine_list`（`limit=100`）：全部机器，记录在线状态。
-2. `lody_agent_config_list`（`limit=100`，不加 `query` 筛选）：全部可读的 Agent 配置。每条提取 `id`、`name`、`agentType`、`machineId` 及 `runConfig` 中的模型列表、配置级 `reasoningEffortValues`、`modes`、`fastMode`、`planMode`。推理档位以配置级 `runConfig.reasoningEffortValues` 为准；某些返回可能在单个模型上附带档位，以实际返回为准，缺失时只用配置级。
-3. `lody_agent_role_list`（`limit=100`）：全部 Agent 角色，记录可用角色与不可用角色的原因。角色的当前模型/推理/权限以其目录行为准；`lody_agent_role_get` 只用于查看 prompt 前缀。
+1. `lody_catalog(action: "machines")`（`limit=100`）：全部机器，记录在线状态。
+2. `lody_catalog(action: "agent_configs")`（`limit=100`，不加 `query` 筛选）：全部可读的 Agent 配置。每条提取 `id`、`name`、`agentType`、`machineId` 及 `runConfig` 中的模型列表、配置级 `reasoningEffortValues`、`modes`、`fastMode`、`planMode`。推理档位以配置级 `runConfig.reasoningEffortValues` 为准；某些返回可能在单个模型上附带档位，以实际返回为准，缺失时只用配置级。
+3. `lody_catalog(action: "agent_roles")`（`limit=100`）：全部 Agent 角色，记录可用角色与不可用角色的原因。角色的当前模型/推理/权限与 prompt 前缀均以其目录行为准。
 
 汇总为目录（只存会话内，不落盘）：
 
@@ -72,13 +72,13 @@ Lody 工具不可用（非 Lody 宿主）时，走附录的本地扫描兜底路
 
 按 [配置约定](references/configuration.md) 生成 `schema_version=2` 配置。只有 `callable` 组合可写为显式选择；`catalog_unknown` 条目不写入显式选择。保留必要诊断（失效项、unknown 条目数）。
 
-已有落盘授权覆盖本次配置时，写入项目 `.agent-conductor/models.json`，保留无关字段，原子替换，写入后做一次 JSON 校验。只写角色、Lody ID（`machineId`/`agentConfigId`/`agentRoleId`/`agentRoleMachineId`/`modelId`）、推理档位、模式开关、配置选项值（`configOptionValues`）和非敏感标签，不写凭证或本地绝对路径。
+已有落盘授权覆盖本次配置时，写入项目 `.agent-conductor/models.json`，保留无关字段，原子替换，写入后运行 `node <本技能目录>/scripts/check-models-config.mjs .agent-conductor/models.json` 校验 schema、互斥约束与凭据安全。只写角色、Lody ID（`machineId`/`agentConfigId`/`agentRoleId`/`agentRoleMachineId`/`modelId`）、推理档位、模式开关、配置选项值（`configOptionValues`）和非敏感标签，不写凭证或本地绝对路径。
 
 已有外部保存授权覆盖本次摘要时，只存能力快照摘要（机器数、配置数、组合数、各角色选择）与时间，不存完整目录。
 
 ## 5. 应用并交付
 
-派发使用 `lody_session_create` / `lody_session_create_many`：
+派发使用 `lody_session_create`（单条或批量 `items`）：
 
 - 显式组合传 `machineId + agentConfigId + modelId`，该配置声明了 `reasoningEffortValues` 才传 `reasoningEffort`；按需传 `modeId`、`fastMode`、`planMode`、`configOptionValues`（取值必须来自该配置 `runConfig` 的选项列表）。
 - 角色派发传 `agentRoleId`，多机绑定时用 `agentRoleMachineId` 选定目标机器上的绑定；**`machineId`/`agentConfigId`/模型/推理参数会被角色目录行覆盖，一律不传**。

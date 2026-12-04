@@ -48,17 +48,26 @@ esac
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1 || { echo "error: base ref not found: $base" >&2; exit 1; }
 
 # PR state by branch, fetched once as [{number, state, head}] with lowercase
-# states (open, draft, merged, closed). Empty when gh or jq is unavailable.
+# states (open, draft, merged, closed). Open PRs are queried across all authors
+# so checked-out teammate PRs are still protected as hold-open-pr; merged/closed
+# PRs fall back to the caller's PRs. Empty when gh or jq is unavailable.
 prs=$(mktemp)
 trap 'rm -f "$prs"' EXIT
-if command -v gh >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 \
-	&& raw=$(gh pr list --author "@me" --state all --limit 1000 \
-		--json number,state,isDraft,headRefName 2>/dev/null); then
-	printf '%s' "$raw" | jq '[.[] | {
-		number,
-		state: (if .isDraft and (.state | ascii_downcase) == "open" then "draft" else (.state | ascii_downcase) end),
-		head: .headRefName
-	}]' > "$prs" 2>/dev/null
+if command -v gh >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+	open_raw=$(gh pr list --state open --limit 1000 \
+		--json number,state,isDraft,headRefName 2>/dev/null) || open_raw="[]"
+	mine_raw=$(gh pr list --author "@me" --state all --limit 1000 \
+		--json number,state,isDraft,headRefName 2>/dev/null) || mine_raw="[]"
+	jq -n --argjson open "${open_raw:-[]}" --argjson mine "${mine_raw:-[]}" '
+		($open + $mine)
+		| unique_by(.number)
+		| sort_by(-.number)
+		| [.[] | {
+			number,
+			state: (if .isDraft and (.state | ascii_downcase) == "open" then "draft" else (.state | ascii_downcase) end),
+			head: .headRefName
+		}]
+	' > "$prs" 2>/dev/null
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
@@ -110,9 +119,20 @@ git worktree list --porcelain | awk '/^worktree /{sub(/^worktree /, ""); print}'
 	*)
 		case "$pr" in
 		*/open|*/draft) bucket=hold-open-pr ;;
+		*/merged)
+			case "$remote" in
+			ahead*) bucket=review ;;
+			*) bucket=safe ;;
+			esac ;;
 		*)
-			if [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=safe
-			else bucket=review; fi ;;
+			if [ "$merged" = YES ]; then
+				case "$remote" in
+				ahead*) bucket=review ;;
+				*) bucket=safe ;;
+				esac
+			else
+				bucket=review
+			fi ;;
 		esac ;;
 	esac
 

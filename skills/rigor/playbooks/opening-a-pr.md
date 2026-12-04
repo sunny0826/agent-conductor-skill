@@ -14,6 +14,7 @@
      - `## Blast Radius`
      - `## Verification`
    - **大块证据外置**：长日志、运行历史与大表格放入文件或 PR 评论并在正文链接；性能只写核心数字与单位，方法与原始数据留证据文件。
+   - **发送前校验**：用 `node <rigor目录>/scripts/check-pr.mjs --title "<title>" <body.md>` 校验标题、40 行上限、6 节顺序与空节。
 4. **直接开 Ready PR**：独立工作基于 trunk，确有依赖的后续项以父分支为 base。优先使用宿主 PR 工具设 `draft: false`，或 `gh pr create`（不加 `--draft`）直接开为 Ready（可供审阅），仅当用户或任务书明文要求草稿时例外；正文用结构化参数或文件传入，不拼接 shell 字符串。
 
 创建后读回真实 URL 与状态，绝不伪造。创建 PR 不自动启动 [babysit](babysit.md)，也不授权合并。
