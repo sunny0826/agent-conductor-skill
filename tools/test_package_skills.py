@@ -112,6 +112,7 @@ class PackageSkillsTests(unittest.TestCase):
             "create-verification-skill",
             "fkgpt6",
             "how",
+            "no-prose",
             "reflect",
             "reframe",
             "tdd",
