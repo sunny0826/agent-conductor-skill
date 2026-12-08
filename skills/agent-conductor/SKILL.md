@@ -42,6 +42,7 @@ description: "组织 Agent 协作完成任务：核对目标和授权，分配�
 | 交叉审核 | `interrogate` | 明确要求或 `T2` | 独立 worktree 实跑重跑，不自动修 |
 | 性能主张 | `benchmark-checklist` | 性能测量与选型 | 核主张与实测证据 |
 | 文字清理 | `unslop` | 文档与报告润色 | 保原意与证据，不改代码 |
+| 散文消融 | `no-prose` | 审计面向 Agent 文案并盲测裁剪 | 先编码落地删死文案，不改业务功能 |
 | 回归检查 | `tdd` | 要求 TDD 或低成本路径 | 先败再过，不实用则替代 |
 | 追溯动机 | `why` | 查历史设计动机 | 凭史证（方案比见 `architect/references/arena.md`） |
 
@@ -50,14 +51,14 @@ description: "组织 Agent 协作完成任务：核对目标和授权，分配�
 主 AI 管待办、分工并负终责。多写者、目标纠正、多轮验收或有实施后关口时，按 [任务状态对账](references/task-state.md) 维唯一记录并在交付前跑 `--complete`（单步不强制）。
 
 - **所有权**：只读并行；同文件/共享实例唯一写者串行（含协调者），交接先拿停止回执。
-- **派发门**：派前读 [派发契约](references/dispatch.md)，跑 `node <本技能目录>/scripts/dispatch-gate.mjs pre <package.md> <message.md>` 至退出 `0`，原样发送并即跑 `post`（实验、重放与 MCP 不豁免）。
+- **派发门**：所有正式交付、实施、审查、验证子任务与全部 Lody/MCP 派发前须读 [派发契约](references/dispatch.md)，跑 `node <本技能目录>/scripts/dispatch-gate.mjs pre <package.md> <message.md>` 至退出 `0`，原样发送并即跑 `post`；仅同会话不写仓库且不作正式审查／验证门的轻量只读探测或 `eval` 副本可改用极简启动（`worker.md` 首行 + 目标 + 只读任务），严禁借“探测”名义跳过正式审查／验证门禁。
 - **变更与续用**：冻结后范围变更标授权、改已审方案或增新契约/链路/交互继承同级独立审查，改目标先停旧任务；零回执切配置与续用见 [派发契约](references/dispatch.md#范围增量回执与续用规则)。
 - **回执与独立性**：目标交付/撤销/取代后取消在途异步，同版重复回执合并记一次；新用户消息优先。独立审查与验证每轮开新会话，严禁同会话 `session_chat` 复审。
 - **入口与采用**：按 setup 入口传参（无适配器 CLI 仅记发现），亲读产物、diff 与证据再汇总，在 `skill_review` 按 [采用核验契约](references/skill-adoption.md) 收口。
 
 ### 并行分片与竞赛
 
-覆盖矩阵、并行检查或竞赛按 Frame → Fan-out → Aggregate → Report 推进：固定完成条件、分片/臂边界与产物契约（竞赛派前声明 `first pass` / `rank all` / `best-of`，不事后改规）；写者独立目录/worktree 隔离、度量固定版本/样本/次数、首轮不互泄答案；仅等真实活动句柄，失败/超时留缺片不记零问题，覆盖缺必选片即不完整，同模型多会话≠跨模型。
+覆盖矩阵、并行检查或竞赛按 Frame → Fan-out → Aggregate → Report 推进：固定完成条件、分片/臂边界与产物契约（竞赛派前声明 `first pass` / `rank all` / `best-of`，不事后改规）；写者独立目录/worktree 隔离、度量固定版本/样本/次数、首轮不互泄答案；仅等真实活动句柄，结果缺少任务书指定的精确 SHA 或测量方法时丢弃该结果并仅重派一次新鲜子代理（二次仍缺失记为缺片，绝不放行）；失败/超时留缺片不记零问题，覆盖缺必选片即不完整，同模型多会话≠跨模型。
 
 ## 5. 核对平台与项目条件
 
