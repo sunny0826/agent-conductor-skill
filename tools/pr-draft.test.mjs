@@ -26,6 +26,21 @@ test("valid conventional title and concise ordered PR body pass", () => {
   assert.match(result.output, /pr draft: 0 problems/);
 });
 
+test("revert type, uppercase scope, autolinks, and standard HTML tags pass while real placeholders still fail", () => {
+  const richBody = `${goodBody}\n<details><summary>Log</summary>See <https://example.com/run/1>.</details>\n`;
+  const passRes = run(script, richBody, "--title", "revert(CLI): restore previous default flag");
+  assert.equal(passRes.code, 0, passRes.output);
+
+  const placeholderRes = run(
+    script,
+    goodBody.replace("Restrict safe bucket", "Restrict <fill-me> bucket"),
+    "--title",
+    "fix(UI): keep placeholder detection active",
+  );
+  assert.equal(placeholderRes.code, 1, placeholderRes.output);
+  assert.match(placeholderRes.output, /unresolved placeholder/);
+});
+
 test("--file mode parses line-1 title plus body", () => {
   const draft = `feat(lint): validate openai.yaml metadata\n\n${goodBody}`;
   const result = spawnSync(process.execPath, [path.join(root, script), "--file", "-"], {

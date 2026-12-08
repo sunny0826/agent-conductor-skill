@@ -15,7 +15,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const MAX_BODY_LINES = 40;
-const TITLE_RE = /^(feat|fix|refactor|docs|test|chore|perf|ci|build|style)(?:\([a-z0-9._/-]+\))?!?: \S.+$/;
+const TITLE_RE = /^(feat|fix|refactor|docs|test|chore|perf|ci|build|style|revert)(?:\([A-Za-z0-9._/-]+\))?!?: \S.+$/;
 const ORDERED_SECTIONS = [
   "Why",
   "What changed",
@@ -27,6 +27,7 @@ const ORDERED_SECTIONS = [
 const REQUIRED_SECTIONS = ["Why", "What changed", "Verification"];
 const EMPTY_PLACEHOLDER_RE = /^(?:none|n\/a|na|tbd|todo|无|暂无|-|\.{3})[.。]?$/i;
 const PLACEHOLDER_TOKEN_RE = /\b(?:TBD|TODO|FIXME)\b|<[^<>\s][^<>]*>/;
+const SAFE_ANGLE_RE = /<(?:https?:\/\/|mailto:)[^<>\s]+>|<\/?(?:details|summary|br|hr|sup|sub|kbd|a|img|code|pre|b|i|em|strong|del)(?:\s[^<>]*)?\/?>/gi;
 
 export function validatePrDraft({ title, body }) {
   const problems = [];
@@ -122,7 +123,7 @@ export function validatePrDraft({ title, body }) {
         fence = !fence;
         continue;
       }
-      const outsideInlineCode = rawLine.replace(/`[^`\n]*`/g, "");
+      const outsideInlineCode = rawLine.replace(/`[^`\n]*`/g, "").replace(SAFE_ANGLE_RE, "");
       if (!fence && PLACEHOLDER_TOKEN_RE.test(outsideInlineCode)) {
         fail(`section "## ${section.name}" contains unresolved placeholder`);
         break;

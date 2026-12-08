@@ -1,6 +1,6 @@
 # 派发契约
 
-每次创建子会话（含实验、重放、对比、临时验证及 MCP 派发）均须遵循本页。
+所有正式实施、审查、验证子会话以及全部 Lody/MCP 派发均须遵循本页完整流程（含 `dispatch-gate`）。仅同会话内不写仓库且不充当正式审查／验证门的轻量只读探测或 `eval` 脱敏副本，可免落盘 `package.md`/`message.md` 与 `dispatch-gate`，改用极简启动（`Read <path>/worker.md before anything else.` + 目标 + 只读任务与文件指针）；严禁把正式审查、验证或写任务伪装为轻量探测以绕过派发门。
 
 ## 任务包与消息
 

@@ -40,6 +40,14 @@ test("worktree-audit.sh passes bash -n syntax check", () => {
   assert.equal(res.status, 0, res.stderr);
 });
 
+test("worktree-audit.sh -h documents usage, base fallback, and output columns", () => {
+  const res = spawnSync("bash", [auditScript, "-h"], { encoding: "utf8" });
+  assert.equal(res.status, 0, res.stderr);
+  for (const token of ["Usage:", "MERGED", "DIRTY", "REMOTE", "PR", "BUCKET", "hold-wip", "hold-open-pr", "safe"]) {
+    assert.match(res.stdout, new RegExp(token), `missing ${token} in -h output`);
+  }
+});
+
 test("worktree-audit.sh classifies merged, closed, ahead-after-merge, teammate open PR, and WIP safely", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wt-audit-"));
   try {

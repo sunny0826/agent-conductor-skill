@@ -1,0 +1,4 @@
+interface:
+  display_name: "清理面向 Agent 的多余散文"
+  short_description: "审计 AGENTS.md、规则与技能等面向 Agent 的文案，先将可检查规则下沉为代码与测试并删死文案，再通过盲测消融裁剪剩余散文"
+  default_prompt: "使用 $no-prose 审计范围内的面向 Agent 文案，将可机械检查的规则下沉到代码、类型、lint 或测试并删除死文案，再按盲测消融裁剪剩余散文。"

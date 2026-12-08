@@ -1,6 +1,6 @@
 # agent-conductor-skill
 
-本仓库提供 21 个技能（唯一源：修改先进本仓库再同步宿主副本）。`docs/` 与 `dist/` 不纳入 Git 跟踪。
+本仓库提供 22 个技能（唯一源：修改先进本仓库再同步宿主副本）。`docs/` 与 `dist/` 不纳入 Git 跟踪。
 
 ```bash
 mise exec -- python3 tools/package_skills.py
@@ -28,6 +28,7 @@ mise exec -- python3 -B -m unittest discover -s tools -p "test_*.py"
 | [fkgpt6](skills/fkgpt6/SKILL.md) | 用户要求排查项目冗余门禁、慢测、强行哈希、重型 CI、打包膨胀、仓库卫生或文档隐形锁并减负清理时，先实测盘点、按保留/后移/拆除分级确认，再分波清理并做防误删复核；局部代码与注释清理用 rigor 代码检查，防御性 UI 文案清理用 clean-ui-copy。 | 1 个技能 / 4 个文件 |
 | [how](skills/how/SKILL.md) | 探索真实源码并给出清晰的架构心智模型，覆盖入口、调用链、数据流、状态归属与模块边界。用于回答“X 如何工作”、修改前代码导读，以及“放在哪里、由谁负责、属于哪一层”；设计动机需历史证据，交由 why 处理。 | 1 个技能 / 3 个文件 |
 | [interrogate](skills/interrogate/SKILL.md) | 多模型纯实跑对抗测试：在独立 worktree 并行派发不同模型对抗者尝试用真实执行打破改动或设计，仅保留经主审重跑证实且违背用户意图的发现。用于对抗审查、压力测试、找盲点或验证改动能否被击穿时；只报告实证发现，不自动修改产品代码或开 PR。 | 3 个技能 / 14 个文件 |
+| [no-prose](skills/no-prose/SKILL.md) | 用户要求审计、精简或验证面向 Agent 的非结构化文案（如 AGENTS.md、CLAUDE.md、规则、技能与架构说明）时，先将可机械执行的规则下沉为代码、类型、lint 或测试并删除死文案，再通过盲测消融裁剪剩余散文；从重复错因加约束用 correct，拆工程门禁与仓卫生负担用 fkgpt6。 | 1 个技能 / 3 个文件 |
 | [reflect](skills/reflect/SKILL.md) | 从本次会话证据提炼 6 个月后仍成立的持久改进，并路由到现有技能的具体修改。用于用户明确要求 reflect 或会话复盘时；等待用户批准后再落盘，严禁自动开 PR 或 push。 | 1 个技能 / 3 个文件 |
 | [reframe](skills/reframe/SKILL.md) | 教给用户其正在构建事物的专业术语，从解决同形问题的邻近学科借词，并用新术语重写原始描述。用于用户需要精准表达需求、拆解模糊想法，或把白话描述转成能直接驱动 Agent 的工程语言时。 | 1 个技能 / 3 个文件 |
 | [rigor](skills/rigor/SKILL.md) | 用于需要跨文件修改、调查或证据交付的非平凡工程任务：匹配包内流程，按相关原则决策，以真实证据交付。闲聊与普通小改动不启用。发现和派发 Agent 用 agent-conductor。 | 15 个技能 / 94 个文件 |
