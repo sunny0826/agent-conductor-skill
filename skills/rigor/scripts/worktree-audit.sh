@@ -10,6 +10,16 @@
 #   Without it the base is origin/HEAD, then origin/main, then origin/master.
 #   origin/HEAD is the remote's default branch, not necessarily the branch PRs
 #   merge into; pass -b when they differ.
+#
+# Columns:
+#   SIZE    Disk usage of the worktree directory (du -sh).
+#   AGE     Days since the latest commit on HEAD.
+#   MERGED  YES if HEAD is an ancestor of <base>, else no.
+#   DIRTY   clean, wip:N (tracked edits/staged/conflicts), or scratch:N (untracked only).
+#   REMOTE  synced, aheadN (unpushed/diverged commits), detached, or local-only.
+#   PR      Matched GitHub PR (#N/open, #N/draft, #N/merged, #N/closed) or -.
+#   BUCKET  hold-wip | hold-open-pr | safe (clean/scratch + merged + not ahead) | review.
+#   PATH    Absolute worktree path.
 set -u
 
 base=""
