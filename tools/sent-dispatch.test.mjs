@@ -254,14 +254,38 @@ test("lint mode reports unverifiable when the configured prefix is absent", () =
   assert.doesNotMatch(result.output, /dispatch message:|Cancel the child/);
 });
 
-test("lint mode rejects a message file or --sent", () => {
+test("lint mode rejects a checked message file and supports --sent fallback", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sent-dispatch-"));
   try {
-    const result = spawnSync(process.execPath, [script, path.join(dir, "message.md"), "--session", "child-1", "--lint"], {
+    const withFile = spawnSync(process.execPath, [script, path.join(dir, "message.md"), "--session", "child-1", "--lint"], {
       encoding: "utf8",
     });
-    assert.equal(result.status, 2);
-    assert.match(`${result.stdout}${result.stderr}`, /--lint reads the child session/);
+    assert.equal(withFile.status, 2);
+    assert.match(`${withFile.stdout}${withFile.stderr}`, /--lint checks the delivered message/);
+
+    const viaStdin = spawnSync(process.execPath, [script, "--sent", "-", "--lint", "--role-prefix", workerPrefix], {
+      encoding: "utf8",
+      input: `${workerPrefix}\n\n${message.trimEnd()}`,
+    });
+    assert.equal(viaStdin.status, 0, `${viaStdin.stdout}${viaStdin.stderr}`);
+    assert.match(viaStdin.stdout, /dispatch message: 0 problems/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("session mode guides fallback to --sent when lody CLI is absent from PATH", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sent-dispatch-nolody-"));
+  try {
+    const checkedPath = path.join(dir, "message.md");
+    fs.writeFileSync(checkedPath, message);
+    const result = spawnSync(process.execPath, [script, checkedPath, "--session", "child-missing-cli"], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: dir },
+    });
+    assert.equal(result.status, 2, `${result.stdout}${result.stderr}`);
+    assert.match(`${result.stdout}${result.stderr}`, /lody CLI not found on PATH/);
+    assert.match(`${result.stdout}${result.stderr}`, /--sent <file\|->/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

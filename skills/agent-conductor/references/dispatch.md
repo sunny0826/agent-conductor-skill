@@ -14,17 +14,18 @@
 
 ```sh
 GATE=<agent-conductor目录>/scripts/dispatch-gate.mjs
-node "$GATE" pre <package.md> <message.md>      # 发送前：包、消息、指针
-node "$GATE" pre --inline <message.md>          # 内联任务包
-node "$GATE" post <message.md> --session <id>   # 发送后：核对落盘首条
-node "$GATE" post --session <id>                # 无消息文件时补验首条
+node "$GATE" pre <package.md> <message.md>                      # 发送前：包、消息、指针
+node "$GATE" pre --inline <message.md>                          # 内联任务包
+node "$GATE" post <message.md> --session <id>                   # 发送后：用 lody CLI 核对首条
+node "$GATE" post <message.md> --sent - [--role-prefix <text>]  # 无 lody CLI 时喂入 MCP 读回首条
+node "$GATE" post --session <id>                                # 无消息文件时补验首条（无 CLI 改 --sent -）
 ```
 
 退出码：`0` 通过，`1` 违规，`2` 无法核实。契约规则由 `<agent-conductor目录>/scripts/dispatch-gate.mjs` 调用 `<agent-conductor目录>/scripts/check-dispatch.mjs` 与 `<agent-conductor目录>/scripts/check-sent-dispatch.mjs` 强制校验。
 
 1. 创建前须通过 `pre`（退出 `0`）；`post --session` 不替 `pre`。
 2. 原样发送已检文件（如 Lody `--prompt-file <message.md>`）；仅收字符串时原样传入并用 `node <agent-conductor目录>/scripts/check-dispatch.mjs --message -` 复检，禁转抄或加开场白。
-3. 派发后即跑 `post`：退出 `1`（违规/污染）须取消子会话、重检新文件重发；退出 `2` 留缺口并查角色 `promptPrefix`（`--role-prefix`）或读取故障，不据此取消或判过。
+3. 派发后即跑 `post`：退出 `1`（违规/污染）须取消子会话、重检新文件重发；退出 `2` 若因 `PATH` 缺 `lody` CLI，改用宿主 MCP（如 `lody_session_history`）读回子会话首条用户消息，经 `--sent - [--role-prefix <text>]` 复验；仍无法核实时留缺口并查角色 `promptPrefix` 或读取故障，不据此取消或判过。
 
 ## 派发前核对事实
 
