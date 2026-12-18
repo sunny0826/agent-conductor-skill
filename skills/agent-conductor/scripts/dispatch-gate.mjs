@@ -9,7 +9,7 @@
 //   node dispatch-gate.mjs pre <package.md> <message.md>
 //   node dispatch-gate.mjs pre --inline <message.md>
 //   node dispatch-gate.mjs post <message.md> (--session <id> | --sent <file|->) [--role-prefix <text>]
-//   node dispatch-gate.mjs post --session <id> [--role-prefix <text>]
+//   node dispatch-gate.mjs post (--session <id> | --sent <file|->) [--role-prefix <text>]
 // Exit codes: 0 pass, 1 violation, 2 could not verify or bad usage.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -26,8 +26,7 @@ function usage(message) {
   if (message) console.error(message);
   console.error("Usage: node dispatch-gate.mjs pre <package.md> <message.md>");
   console.error("       node dispatch-gate.mjs pre --inline <message.md>");
-  console.error("       node dispatch-gate.mjs post [<message.md>] --session <id> [--role-prefix <text>]");
-  console.error("       node dispatch-gate.mjs post <message.md> --sent <file|-> [--role-prefix <text>]");
+  console.error("       node dispatch-gate.mjs post [<message.md>] (--session <id> | --sent <file|->) [--role-prefix <text>]");
   process.exit(2);
 }
 

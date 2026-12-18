@@ -13,7 +13,7 @@
 //   node check-sent-dispatch.mjs <message.md> --session <childSessionId>
 //   node check-sent-dispatch.mjs <message.md> --sent <file | ->
 //   node check-sent-dispatch.mjs <message.md> --sent <file | -> --role-prefix <text>
-//   node check-sent-dispatch.mjs --session <childSessionId> --lint [--role-prefix <text>]
+//   node check-sent-dispatch.mjs (--session <childSessionId> | --sent <file | ->) --lint [--role-prefix <text>]
 // "--sent -" reads the delivered text from stdin, for hosts that expose the
 // first user message without the Lody CLI. Text is compared after normalizing
 // CRLF and trailing whitespace; an unconfigured prefix, suffix or body edit
@@ -34,7 +34,7 @@ function usage(message) {
   console.error(
     "Usage: node check-sent-dispatch.mjs <message.md> (--session <id> | --sent <file|->) [--role-prefix <text>]",
   );
-  console.error("       node check-sent-dispatch.mjs --session <id> --lint [--role-prefix <text>]");
+  console.error("       node check-sent-dispatch.mjs (--session <id> | --sent <file|->) --lint [--role-prefix <text>]");
   process.exit(2);
 }
 
@@ -66,8 +66,8 @@ for (let index = 0; index < args.length; index += 1) {
   }
 }
 if (lintMode) {
-  if (checkedFile !== null || sentFile !== null) usage("--lint reads the child session; drop the message file and --sent");
-  if (sessionId === null) usage("--lint needs --session <childSessionId>");
+  if (checkedFile !== null) usage("--lint checks the delivered message; drop the checked message file");
+  if ((sessionId === null) === (sentFile === null)) usage("--lint needs exactly one of --session or --sent");
 } else {
   if (!checkedFile) usage("Missing checked message file");
   if ((sessionId === null) === (sentFile === null)) usage("Pass exactly one of --session or --sent");
@@ -85,7 +85,14 @@ if (!lintMode) {
 
 function lodyJson(lodyArgs, label) {
   const result = spawnSync("lody", lodyArgs, { encoding: "utf8", maxBuffer: 200 * 1024 * 1024 });
-  if (result.error) throw new Error(`cannot run lody: ${result.error.message}`);
+  if (result.error) {
+    if (result.error.code === "ENOENT") {
+      throw new Error(
+        "lody CLI not found on PATH; read the child's first user message via MCP (e.g. lody_session_history) and re-run with --sent <file|-> [--role-prefix <text>]",
+      );
+    }
+    throw new Error(`cannot run lody: ${result.error.message}`);
+  }
   if (result.status !== 0) {
     throw new Error(`lody ${label} exited ${result.status}: ${(result.stderr || "").trim()}`);
   }

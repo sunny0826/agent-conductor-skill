@@ -1,6 +1,6 @@
 ---
 name: create-verification-skill
-description: "根据项目事实生成或全面审计维护可复用的 verify-项目名 验收技能与功能地图，并实际跑通验证。用于用户要求建立或审计维护验收技能，或已授权实施确需且缺少此能力时；执行已有验收请使用项目的 verify 技能，纯解释、只读审查与一次性小修改不触发生成。"
+description: "用于建立或审计项目可复用的 verify-项目名 验收技能与功能地图并跑通验证；执行已有验收请直接用项目的 verify 技能，纯解释、只读审查与小修改不触发。"
 ---
 
 # Create Verification Skill · 项目验收技能生成器

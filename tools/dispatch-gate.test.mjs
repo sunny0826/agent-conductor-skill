@@ -76,6 +76,19 @@ test("post compares the delivered text with the checked message", () => {
   });
 });
 
+test("post --sent without a message file lints the delivered message directly", () => {
+  withFiles(
+    {
+      "clean.txt": "请读取并执行任务包 /tmp/pkg.md，完成后给出最终回执。\n",
+      "inline.txt": "你是 Reviewer，直接只读审查仓库代码。",
+    },
+    (p) => {
+      assert.equal(runGate("post", "--sent", p["clean.txt"]).code, 0);
+      assert.equal(runGate("post", "--sent", p["inline.txt"]).code, 1);
+    },
+  );
+});
+
 test("usage errors exit 2", () => {
   assert.equal(runGate().code, 2);
   assert.equal(runGate("pre", "only-one.md").code, 2);

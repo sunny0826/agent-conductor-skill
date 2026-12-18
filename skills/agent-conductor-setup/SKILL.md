@@ -1,6 +1,6 @@
 ---
 name: agent-conductor-setup
-description: "基于 Lody 发现全部 Agent 和模型，配置角色模型与推理预算：分页枚举 Lody 的机器、Agent 配置（含推理档位）与 Agent 角色，让用户选择角色组合与预算，生成项目级角色配置。用于用户要求发现 Agent 或模型、首次配置、更新角色模型、调整预算或修复调用配置；也供 agent-conductor 在任务组织前调用。"
+description: "基于 Lody 分页枚举机器、Agent 配置与角色，生成或更新项目级角色模型与推理预算配置。用于发现 Agent/模型、首次配置、调预算或修复调用配置，也供 agent-conductor 任务前调用。"
 ---
 
 # Agent Conductor Setup · 基于 Lody 的 Agent 与模型配置

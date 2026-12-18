@@ -1,6 +1,6 @@
 ---
 name: no-prose
-description: "用户要求审计、精简或验证面向 Agent 的非结构化文案（如 AGENTS.md、CLAUDE.md、规则、技能与架构说明）时，先将可机械执行的规则下沉为代码、类型、lint 或测试并删除死文案，再通过盲测消融裁剪剩余散文；从重复错因加约束用 correct，拆工程门禁与仓卫生负担用 fkgpt6。"
+description: "审计或精简面向 Agent 的散文（AGENTS.md、CLAUDE.md、规则与技能）时，先将可机检规则下沉为代码/lint/测试并删死文案，再盲测消融裁剪；防重复错用 correct，工程减负用 fkgpt6。"
 ---
 
 # 清理面向 Agent 的多余散文
