@@ -43,9 +43,10 @@ node "$GATE" post --session <id>                                # 无消息文�
 
 ## 审查与验证派发
 
-声明客观快照（HEAD SHA/暂存区指纹/diff 范围）、完成条件与防过度防御边界，不附作者自辩；审查期冻结范围，改动即作废重开。
+声明客观快照（HEAD SHA/暂存区指纹/diff 范围）、完成条件与防过度防御边界，不附作者自辩；精简审查派发无需重复粘贴角色前缀已有禁令；审查期冻结范围，改动即作废重开。
 
+- **输出契约与增量复核**：代码审查报告遵循 [review-contract.md](review-contract.md) 输出 `review.v1` 格式，落盘或回传前用 `node <本技能目录>/scripts/check-review-report.mjs <report.md>` 机检；R2/R3 复审按 `Fast-Verify` 协议仅核验上轮保留探针、已采纳阻塞项与 `prev_sha..head_sha` 增量 diff（严禁升格上轮 Non-blocking 或构造二阶极限假设）。
 - **COI 与零污染**：本轮写者、集成者、参审方案的架构师/反证会话、及读过作者推理的协调者丧失独立审查/验证资格；每轮开新会话（外部记忆不作当前事实），严禁 `session_chat` 复审或审查 worktree `git fetch/pull/checkout`。
 - **主审裁决与 3 轮熔断**：协调者主审裁决，仅当前 HEAD 失败或可触发缺陷阻塞（预存一行报），非阻塞入台账（Harvest Packet）直接收口，不回传讨 `Approve`。单目标上限 **3 轮**（`h1..h3`）；补丁引二阶复杂度时优先回退收窄。
-- **只读零写入作废**：写明命令边界与瞬态豁免；临时探针仅放仓库外 `~/.agent-conductor/tasks/<任务>/scratch/` 并自清；回传核 `git status --porcelain` 与快照指纹，仓库意外写入即作废。
+- **只读零写入作废与失败探针保留**：写明命令边界与瞬态豁免；临时探针仅放仓库外 `probes_dir`（如 `~/.agent-conductor/tasks/<任务>/scratch/probes-R1/`），`REQUEST_CHANGES` 时保留最小失败探针供修复方复跑与下轮重放，`APPROVE` 后再清理。只读零写入作废判据为「审后 `git status --porcelain` 与审前一致且源码/配置/Git 状态零修改」，不因仓外探针已清净的瞬态落盘冤枉重跑。
 - **结构化通道**：按会话身份挂接的通道先预检身份，不可预检或未过时预写降级条款（改文本报告并声明）；身份失败即降级，格式失败修正重传一次再降级。

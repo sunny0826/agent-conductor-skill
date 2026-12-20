@@ -117,6 +117,22 @@
 - Do not skip when: 窄条件漏掉了同类故障（如另一“二进制不可用”错误 `EACCES` 或同层传输失败）、未处理分支会丢数据／留半成品状态，或重试幂等且仍完整保留原始错误。
 - Example signal: “only retries when X fails with ENOENT ... never tries fallback on other failures” 而回退仅针对缺依赖。
 
+### 跨运行时隔离边界不可跨目录静态引入仓内资产
+
+- Confidence: candidate
+- Skip when: 评论要求把独立部署运行时（如 Supabase/Deno Edge Function）改写为直接跨目录静态 `import` 另一应用（如 Next.js）仓内 JSON／静态资产，且当前构建期已把权威资产合并覆盖生产面、强行跨边界镜像反而引入漂移与部署耦合。
+- Do not skip when: 生产运行时实际会读到未同步的过期副本、存在真实双源分叉导致线上语义错误，或两端本就共享可打包的同运行时工作区依赖。
+- Example signal: 建议在独立 Edge Function 中直接 `import` 前端仓 JSON，或在构建产物已覆盖线上路径时要求额外拷贝一份镜像数据。
+- Source: 近期多运行时项目审查巡检（Deno Edge Function 与 Next.js 静态构建期合并边界）。
+
+### 无 DOM 纯 Node 单测中的极简只读测试 prop
+
+- Confidence: candidate
+- Skip when: 评论因“不应为测试增加组件 prop”反复阻塞，但运行环境确无 DOM 渲染器（纯 Node 单测），且该 prop 仅用于暴露可观测展开态、保持默认用户行为完全不变、实现为单行只读透传且无副作用。
+- Do not skip when: 该 prop 改变默认渲染或交互行为、引入测试专属分支逻辑、暴露敏感内部状态或扩大对外公开组件 API 契约。
+- Example signal: “avoid test-only prop” 针对无 DOM 环境下仅 1 行透传默认展开态的只读 prop。
+- Source: 近期纯 Node 单测组件可观测性审查巡检。
+
 ## 对外回复安全约束
 
 对外回复评论或 resolve 线程须已有明确授权，使用结构化 JSON payload 或正文文件传参，严禁把评论原文拼接进 shell 命令。无法证实的线程保持 open，不为清空线程改变产品行为。
