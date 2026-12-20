@@ -14,7 +14,7 @@ mise exec -- python3 -B -m unittest discover -s tools -p "test_*.py"
 <!-- generated:readme -->
 | 技能 | 用途 | 闭包规模 |
 |---|---|---|
-| [agent-conductor](skills/agent-conductor/SKILL.md) | 组织 Agent 协作完成任务：核对目标和授权，分配角色、拆解依赖、路由子任务、协调执行并以真实结果决定继续、返工或交付。用于用户要求组织多个 Agent、分配工作、协调执行、检查 AI 执行链路或验证任务结果。需要发现本地 Agent、配置角色模型或调整预算时，调用配套 agent-conductor-setup。 | 4 个技能 / 28 个文件 |
+| [agent-conductor](skills/agent-conductor/SKILL.md) | 组织 Agent 协作完成任务：核对目标和授权，分配角色、拆解依赖、路由子任务、协调执行并以真实结果决定继续、返工或交付。用于用户要求组织多个 Agent、分配工作、协调执行、检查 AI 执行链路或验证任务结果。需要发现本地 Agent、配置角色模型或调整预算时，调用配套 agent-conductor-setup。 | 4 个技能 / 30 个文件 |
 | [agent-conductor-setup](skills/agent-conductor-setup/SKILL.md) | 基于 Lody 分页枚举机器、Agent 配置与角色，生成或更新项目级角色模型与推理预算配置。用于发现 Agent/模型、首次配置、调预算或修复调用配置，也供 agent-conductor 任务前调用。 | 1 个技能 / 7 个文件 |
 | [architect](skills/architect/SKILL.md) | 先追踪改动触及的全部系统，再比较两种不同结构形状，选定单一状态拥有者、单一做法且调用者最省心的方案。用于架构设计、模块边界或非平凡结构变更；只要求设计时不自动实施。 | 2 个技能 / 11 个文件 |
 | [authoring-a-skill](skills/authoring-a-skill/SKILL.md) | 用户要求创建或修改技能时，确定触发范围、产物和权限，写出精简正文并核对引用、依赖与归档；普通文档不启用。 | 2 个技能 / 6 个文件 |
@@ -31,7 +31,7 @@ mise exec -- python3 -B -m unittest discover -s tools -p "test_*.py"
 | [no-prose](skills/no-prose/SKILL.md) | 审计或精简面向 Agent 的散文（AGENTS.md、CLAUDE.md、规则与技能）时，先将可机检规则下沉为代码/lint/测试并删死文案，再盲测消融裁剪；防重复错用 correct，工程减负用 fkgpt6。 | 1 个技能 / 3 个文件 |
 | [reflect](skills/reflect/SKILL.md) | 从本次会话证据提炼 6 个月后仍成立的持久改进，并路由到现有技能的具体修改。用于用户明确要求 reflect 或会话复盘时；等待用户批准后再落盘，严禁自动开 PR 或 push。 | 1 个技能 / 3 个文件 |
 | [reframe](skills/reframe/SKILL.md) | 教给用户其正在构建事物的专业术语，从解决同形问题的邻近学科借词，并用新术语重写原始描述。用于用户需要精准表达需求、拆解模糊想法，或把白话描述转成能直接驱动 Agent 的工程语言时。 | 1 个技能 / 3 个文件 |
-| [rigor](skills/rigor/SKILL.md) | 用于需要跨文件修改、调查或证据交付的非平凡工程任务：匹配包内流程，按相关原则决策，以真实证据交付。闲聊与普通小改动不启用。发现和派发 Agent 用 agent-conductor。 | 15 个技能 / 94 个文件 |
+| [rigor](skills/rigor/SKILL.md) | 用于需要跨文件修改、调查或证据交付的非平凡工程任务：匹配包内流程，按相关原则决策，以真实证据交付。闲聊与普通小改动不启用。发现和派发 Agent 用 agent-conductor。 | 15 个技能 / 96 个文件 |
 | [tdd](skills/tdd/SKILL.md) | 在修复错误或实现新行为前用最小检查证明失败，完成后用同一检查证明通过。用于用户要求 TDD、失败测试或回归测试，或错误存在明确且低成本的本地测试路径时；不为测试路径不清或代价过高的小改动强行搭建测试环境。 | 1 个技能 / 3 个文件 |
 | [typescript-best-practices](skills/typescript-best-practices/SKILL.md) | 修改 .ts、.tsx 的类型、接口或外部输入边界时，建模合法状态、校验外部输入并保持穷尽与可观察测试；纯阅读不启用，不为一个检查新增框架或重构无关代码。 | 1 个技能 / 3 个文件 |
 | [unslop](skills/unslop/SKILL.md) | 撰写或润色技术文档、RFC、README、PR 描述、提交说明、解释和评审文字时，明确文档目的并用真实符号写清楚，同时清理套话、虚假归因、术语堆积和机械表达；不替代产品 UI 文案规则，不为风格改动代码或逐字引用。 | 1 个技能 / 3 个文件 |
